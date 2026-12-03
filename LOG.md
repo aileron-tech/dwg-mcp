@@ -300,3 +300,43 @@ revision 6d3785f7a7d7376f2640f4b502cab4a54ed27350 against the public synthetic S
 fixture: --size 3000 --tiles --svg --no-compare produced PNG and SVG pages,
 metadata, exact REVIEW ROOM A native labels, four tiles and report.html.
 No private drawing was read. Both public walkthrough URLs returned 200 video/mp4.
+
+## 2026-12-03 - Add bounded marketplace acceptance
+
+A separate Python acceptance runner binds the exact uploaded ZIP hash and all
+three declared skills to explicit CLI and hosted cases. It checks every live
+tools/list entry against the case map. Missing prerequisites or an unexecuted
+mapped case fail; the default run is offline and never claims live acceptance.
+The Rust suites do not acquire a Python or external-service dependency.
+
+The first live run of package 0.1.5 passed 33 checks in 11.728 seconds. Its ZIP
+SHA-256 was b64559e1f1590edb2193a4c9dd7971002071e0a8a0bbd929b7792df61a384a35.
+The real CLI and hosted parser handled SVG, DWG and DXF. DWG/DXF use the existing
+invented six-label fixture and pinned acadrust writer, with MPL-2.0 provenance
+and hash-named public artifacts; no user drawing or binary fixture is committed.
+The hosted checks cover all five result modes, exact native text, pagination,
+legacy initialize, modern 2026-07-28 discovery and required Mcp-Method metadata,
+input/schema/auth boundaries and denial of a known synthetic foreign-account
+job through both get_job and get_result. No plugin metadata or auth changed.
+
+HTTP calls, SSE bodies, process output and the complete run are bounded.
+Cancellation closes the connection; timeout kills and reaps the owned process
+group. Eight offline checks passed in 1.159 seconds, including endless SSE,
+client abort, oversized output, descendant cleanup, missing inventory coverage
+and mixed Rust/Python requirement registration. These lifecycle checks use
+controlled loopback/process fixtures; they do not claim remote worker teardown.
+Synthetic hosted jobs retain the normal cache expiry because no deletion tool
+is declared. LLM skill-following evidence is a separate hashed agent report,
+not inferred from these protocol and CLI checks.
+
+Wingbox impact preceded edits; new files initially had no graph nodes. After a
+single-threaded refresh, core.py reaches fixtures.py, marketplace.py and the
+harness test; usages confirms HTTP/process functions are exercised by both the
+real runner and offline tests. fixtures.py reaches the live runner, exercised
+by the three-format CLI pass. The entrypoint, example and requirement generator
+have no graph-recorded dependents. Generator coverage includes both languages.
+Commands: wingbox impact; wingbox analyze tests/e2e/test_marketplace;
+wingbox usages tests/e2e/core.py::post_rpc and ::run_process; wingbox diff_functions HEAD.
+Strict mypy passed on the three driver modules; Ruff and example clippy passed.
+Full invocation and prerequisite details are in tests/e2e/README.md. Receipts
+remain outside the public repository, without tokens or raw response bodies.

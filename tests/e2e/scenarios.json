@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "skills": {
+    "drawing-setup": ["package_routes", "cli_help", "oauth_discovery"],
+    "drawing-cli": ["cli_render", "cli_dwg", "cli_dxf"],
+    "drawing-hosted": ["modern_discover", "tool_inventory", "parse", "job", "labels", "index", "page_image", "page_svg", "tile_image", "hosted_dwg", "hosted_dxf"]
+  },
+  "tools": {
+    "parse_url": ["parse", "hosted_dwg", "hosted_dxf", "reject_local_path", "reject_private_url", "reject_http_url"],
+    "get_job": ["job", "reject_unknown_job", "reject_foreign_job"],
+    "get_result": ["labels", "labels_pagination", "index", "page_image", "page_svg", "tile_image", "reject_page", "reject_foreign_result"]
+  },
+  "fixture_url": "https://raw.githubusercontent.com/aileron-tech/dwg-mcp/549ad1800feffedbaa259f49cfe734f95c5c601a/tests/fixtures/review-plan.svg",
+  "fixture_sha256": "b8aa0a6f4074aed1c17d910da8a02e8d70c011aebdfc7d3ce7561fed107195a8",
+  "expected_label": "REVIEW ROOM A"
+}

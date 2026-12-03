@@ -13,14 +13,16 @@ BLOCKS = [
     ("get_job, list_jobs, delete_job", 130, 149),
     ("parse_url and reset_url_cache", 150, 199),
     ("DXF input", 200, 219),
+    ("Marketplace acceptance harness", 220, 249),
 ]
-TAG = re.compile(r"\s*/\* (REQ-MCP-(U?)(\d+)): (.*) \*/")
-FN = re.compile(r"\s*(?:async )?fn (\w+)")
+TAG = re.compile(r"\s*(?:# )?/\* (REQ-MCP-(U?)(\d+)): (.*) \*/")
+FN = re.compile(r"\s*(?:async )?(?:fn|def) (\w+)")
 
 
 def collect():
     rows = []
     files = sorted(pathlib.Path("tests").glob("mcp_*.rs")) + sorted(pathlib.Path("src").glob("*.rs"))
+    files += sorted(pathlib.Path("tests/e2e").glob("*.py"))
     for path in files:
         lines = path.read_text().splitlines()
         for i, line in enumerate(lines):

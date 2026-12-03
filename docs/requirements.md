@@ -14,6 +14,7 @@ block of the tool the requirement belongs to.
 | get_job, list_jobs, delete_job | REQ-MCP-130 to 149 |
 | parse_url and reset_url_cache | REQ-MCP-150 to 199 |
 | DXF input | REQ-MCP-200 to 219 |
+| Marketplace acceptance harness | REQ-MCP-220 to 249 |
 | Pure rules (unit tests) | REQ-MCP-U01 onwards |
 
 ## Server and tool definitions
@@ -208,6 +209,26 @@ block of the tool the requirement belongs to.
 | REQ-MCP-210 | an SVG root with truncated XML fails without charging | `tests/mcp_svg.rs::truncated_svg_is_parse_failed` |
 | REQ-MCP-211 | page_svg exposes a vector export and leaves page_image available for all inputs | `tests/mcp_svg.rs::vector_output_is_available_for_all_formats` |
 | REQ-MCP-212 | remote MCP requires authentication and does not expose local tools | `tests/mcp_http.rs::http_authenticates_and_exposes_only_remote_tools` |
+
+## Marketplace acceptance harness
+
+| Id | Requirement | Test |
+|----|-------------|------|
+| REQ-MCP-220 | missing declared skill or tool coverage fails before live execution | `tests/e2e/test_marketplace.py::test_inventory_requires_every_declared_skill_and_tool` |
+| REQ-MCP-221 | a total HTTP deadline interrupts endless SSE heartbeats and closes its connection | `tests/e2e/test_marketplace.py::test_heartbeats_do_not_extend_total_deadline` |
+| REQ-MCP-222 | cancelling an HTTP request closes it without leaving a pending request | `tests/e2e/test_marketplace.py::test_client_abort_closes_the_connection` |
+| REQ-MCP-223 | timed out CLI process groups are terminated and reaped | `tests/e2e/test_marketplace.py::test_process_timeout_reaps_owned_child` |
+| REQ-MCP-224 | excessive process output is bounded and terminated | `tests/e2e/test_marketplace.py::test_process_output_limit_is_enforced` |
+| REQ-MCP-225 | oversized HTTP replies fail explicitly | `tests/e2e/test_marketplace.py::test_http_size_limit_and_response_shape` |
+| REQ-MCP-226 | timeout kills running descendants as well as the direct CLI child | `tests/e2e/test_marketplace.py::test_process_timeout_kills_descendants` |
+| REQ-MCP-227 | the real CLI renders synthetic SVG, DWG and DXF with native labels and preserves source bytes | `tests/e2e/fixtures.py::cli` |
+| REQ-MCP-228 | both additional format fixtures have hash-bound immutable names and explicit provenance | `tests/e2e/fixtures.py::format_fixtures` |
+| REQ-MCP-229 | the uploaded package declares the exact setup, local and hosted routes with its preserved OAuth resource | `tests/e2e/marketplace.py::package_contract` |
+| REQ-MCP-230 | live legacy and modern discovery validates required metadata and every declared tool schema | `tests/e2e/marketplace.py::discovery` |
+| REQ-MCP-231 | live drawing tools cover all result modes, pagination and URL, local, deletion and actual foreign-account boundaries | `tests/e2e/marketplace.py::drawing` |
+| REQ-MCP-232 | missing and invalid credentials are denied by the live hosted endpoint | `tests/e2e/marketplace.py::negative_auth` |
+| REQ-MCP-233 | live hosted DWG and DXF parses match published synthetic file hashes and native labels | `tests/e2e/marketplace.py::hosted_formats` |
+| REQ-MCP-234 | the requirement generator includes Rust and Python acceptance cases without dropping either language | `tests/e2e/test_marketplace.py::test_requirement_generator_registers_both_languages` |
 
 ## Pure rules (unit tests)
 
