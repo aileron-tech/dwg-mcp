@@ -27,8 +27,8 @@ These are the three hosted tools. Results and downloads are cached for seven
 days within the account. PNG previews and tiles are returned inline up to 5 MB.
 File paths in responses refer to server storage and are not public download
 links. Local-file parsing and cache-management tools belong to the separate
-full local server. The internal package name remains `dwg-apify`; the display
-name is **Aileron CAD**.
+full local server. The OpenAI package name is `aileron-cad`; its display
+name is **Aileron CAD**. The existing Claude plugin keeps its own identity.
 
 [Privacy](https://platform.aileron-tech.com/privacy) |
 [Support](https://github.com/aileron-tech/dwg-mcp/issues)

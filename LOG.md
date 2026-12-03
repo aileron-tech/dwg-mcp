@@ -238,3 +238,11 @@ Codex metadata and assets to `plugins/dwg-openai`, leaving the existing Claude
 the separate OpenAI source, without `$schema`. Candidate metadata advances to
 0.1.3 while keeping the Aileron CAD display name and internal dwg-apify identity.
 Tests now assert the clean Claude tree and the actual OpenAI MCP boundary.
+
+## 2026-12-03 - Give hosted Aileron CAD its own OpenAI package identity
+
+The OpenAI portal accepted the corrected schema but refused changing the MCP
+URL of its existing application. The hosted OpenAI package is therefore named
+`aileron-cad`, displayed as Aileron CAD, while metadata remains at 0.1.3. The ZIP
+filename follows that package name. The existing Claude `dwg-apify` subtree is
+unchanged byte for byte; the package tests retain its independent identity check.

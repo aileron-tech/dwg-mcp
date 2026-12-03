@@ -7,13 +7,13 @@ fn document(path: &str) -> Value {
         .unwrap()
 }
 
-/* REQ-MCP-028: hosted Claude and OpenAI packages keep the existing identity and declare protected custom-header authentication without embedding a key */
+/* REQ-MCP-028: hosted packages preserve the Claude identity and use the distinct Aileron CAD OpenAI identity with protected custom-header authentication without embedding a key */
 #[test]
 fn hosted_manifests_declare_authentication() {
     let claude = document("plugins/dwg-apify/.claude-plugin/plugin.json");
     let codex = document("plugins/dwg-openai/.codex-plugin/plugin.json");
     assert_eq!(claude["name"], "dwg-apify");
-    assert_eq!(codex["name"], claude["name"]);
+    assert_eq!(codex["name"], "aileron-cad");
     assert_eq!(claude["displayName"], "Aileron CAD");
     assert_eq!(codex["interface"]["displayName"], "Aileron CAD");
     let capabilities = codex["interface"]["capabilities"]

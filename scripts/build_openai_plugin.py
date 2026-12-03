@@ -16,7 +16,7 @@ def build(target_directory: Path) -> Path:
     manifest = json.loads((PLUGIN / ".codex-plugin/plugin.json").read_text(encoding="utf-8"))
     manifest["mcpServers"] = "./.mcp.json"
     target_directory.mkdir(parents=True, exist_ok=True)
-    target = target_directory / f"dwg-apify-openai-plugin-{manifest['version']}-hosted.zip"
+    target = target_directory / f"{manifest['name']}-openai-plugin-{manifest['version']}-hosted.zip"
     files = {
         ".codex-plugin/plugin.json": (json.dumps(manifest, indent=2) + "\n").encode("utf-8"),
         ".mcp.json": (PLUGIN / ".mcp.json").read_bytes(),

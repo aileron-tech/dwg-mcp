@@ -1,5 +1,5 @@
 {
-  "name": "dwg-apify",
+  "name": "aileron-cad",
   "version": "0.1.3",
   "description": "Aileron CAD reads DWG, DXF and SVG drawings from public HTTPS URLs: native text, previews and metadata.",
   "author": {
