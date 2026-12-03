@@ -1,4 +1,4 @@
-# Aileron CAD Drawing Parser
+# Aileron CAD
 
 Read DWG, DXF and SVG drawings from public HTTPS URLs with
 [Aileron's hosted CAD MCP](https://cad.aileron-tech.com/mcp). Parse one drawing

@@ -210,3 +210,12 @@ warnings` passed. The new Rust test file passes rustfmt; repository-wide
 `cargo fmt --check` reports pre-existing formatting throughout untouched files,
 which were preserved. Native Claude directory strict validation passes with no
 findings or warnings. The requirement register includes REQ-MCP-028 and 029.
+
+## 2026-12-03 - Name the hosted plugin Aileron CAD
+
+Set the human-facing Claude and Codex name to `Aileron CAD`, update the
+short description and README title, and advance plugin metadata to 0.1.2.
+The internal `dwg-apify` name and folder stay unchanged so existing directory
+entries update in place. Native Claude strict validation accepts `displayName`
+with zero findings; package tests verify both display names and rebuild the
+versioned OpenAI archive. Server behavior and credentials are unchanged.

@@ -1,7 +1,7 @@
 {
   "name": "dwg-apify",
-  "version": "0.1.1",
-  "description": "Read DWG, DXF and SVG drawings from public HTTPS URLs with Aileron's hosted CAD MCP: previews, native text and metadata.",
+  "version": "0.1.2",
+  "description": "Aileron CAD reads DWG, DXF and SVG drawings from public HTTPS URLs: native text, previews and metadata.",
   "author": {
     "name": "Aileron Technologies"
   },
@@ -9,7 +9,12 @@
   "privacyPolicyUrl": "https://cad.aileron-tech.com/privacy",
   "repository": "https://github.com/aileron-tech/dwg-mcp",
   "license": "MPL-2.0",
-  "keywords": ["cad", "dwg", "dxf", "svg"],
+  "keywords": [
+    "cad",
+    "dwg",
+    "dxf",
+    "svg"
+  ],
   "userConfig": {
     "api_key": {
       "type": "string",
@@ -18,5 +23,6 @@
       "required": true,
       "sensitive": true
     }
-  }
+  },
+  "displayName": "Aileron CAD"
 }

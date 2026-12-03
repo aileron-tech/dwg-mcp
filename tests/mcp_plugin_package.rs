@@ -14,6 +14,8 @@ fn hosted_manifests_declare_authentication() {
     let codex = document("plugins/dwg-apify/.codex-plugin/plugin.json");
     assert_eq!(claude["name"], "dwg-apify");
     assert_eq!(codex["name"], claude["name"]);
+    assert_eq!(claude["displayName"], "Aileron CAD");
+    assert_eq!(codex["interface"]["displayName"], "Aileron CAD");
     assert_eq!(codex["version"], claude["version"]);
     assert_eq!(claude["userConfig"]["api_key"]["required"], true);
     assert_eq!(claude["userConfig"]["api_key"]["sensitive"], true);

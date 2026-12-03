@@ -1,7 +1,7 @@
 {
   "name": "dwg-apify",
-  "version": "0.1.1",
-  "description": "Read DWG, DXF and SVG drawings through Aileron hosted CAD MCP.",
+  "version": "0.1.2",
+  "description": "Aileron CAD reads DWG, DXF and SVG drawings from public HTTPS URLs: native text, previews and metadata.",
   "author": {
     "name": "Aileron Technologies"
   },
