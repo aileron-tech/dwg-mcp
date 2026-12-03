@@ -189,3 +189,24 @@ passed on Claude Code 2.1.334 with no directory findings. Its optional
 marketplace installation advice is left pending a real published location.
 The deployed shared-key flow, billing and portal publication were not verified
 by this change and remain owned by the platform and PhD root sessions.
+
+## 2026-12-03 - Prepare the hosted OpenAI directory package
+
+Preserved the existing `dwg-apify` identity and hosted Claude package. Added a
+Codex manifest and deterministic allowlisted OpenAI ZIP builder using the fixed
+CAD HTTPS endpoint. The OpenAI MCP declaration uses custom-header API-key
+authentication through `X-Api-Key`, without a key, literal headers or local
+executable. The three hosted tools remain `parse_url`, `get_result`, `get_job`.
+The OpenAI portal's documented lack of API-key setup is stated explicitly;
+provider assistance is still needed before the protected MCP can be connected
+there. No unauthenticated workaround or paid-checkout claim was added.
+
+Wingbox was queried before the new files and manifest reads; new package files
+had no graph entities or dependents. Existing source and tenant isolation were
+unchanged. Both new package tests failed first on missing artifacts, then passed
+with real deterministic ZIP builds. `cargo test --release --test
+mcp_plugin_package` passed 2 tests; `cargo clippy --release --all-targets -- -D
+warnings` passed. The new Rust test file passes rustfmt; repository-wide
+`cargo fmt --check` reports pre-existing formatting throughout untouched files,
+which were preserved. Native Claude directory strict validation passes with no
+findings or warnings. The requirement register includes REQ-MCP-028 and 029.

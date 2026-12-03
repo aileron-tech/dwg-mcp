@@ -1,0 +1,73 @@
+//! Hosted directory artifacts keep the existing plugin identity and never contain keys.
+use serde_json::{json, Value};
+use std::{fs, path::Path, process::Command};
+
+fn document(path: &str) -> Value {
+    serde_json::from_slice(&fs::read(Path::new(env!("CARGO_MANIFEST_DIR")).join(path)).unwrap())
+        .unwrap()
+}
+
+/* REQ-MCP-028: hosted Claude and OpenAI packages keep the existing identity and declare protected custom-header authentication without embedding a key */
+#[test]
+fn hosted_manifests_declare_authentication() {
+    let claude = document("plugins/dwg-apify/.claude-plugin/plugin.json");
+    let codex = document("plugins/dwg-apify/.codex-plugin/plugin.json");
+    assert_eq!(claude["name"], "dwg-apify");
+    assert_eq!(codex["name"], claude["name"]);
+    assert_eq!(codex["version"], claude["version"]);
+    assert_eq!(claude["userConfig"]["api_key"]["required"], true);
+    assert_eq!(claude["userConfig"]["api_key"]["sensitive"], true);
+    assert_eq!(codex["requires_local_executor"], false);
+    let mcp = document("plugins/dwg-apify/codex.mcp.json");
+    let server = &mcp["mcpServers"]["dwg-apify"];
+    assert_eq!(server["url"], "https://cad.aileron-tech.com/mcp");
+    assert_eq!(
+        server["extensions"]["com.openai"]["auth"],
+        json!({
+            "type": "api_key", "headerScheme": "custom_header", "headerName": "X-Api-Key"
+        })
+    );
+    assert!(server.get("headers").is_none());
+    assert!(server.get("command").is_none());
+    assert!(codex.get("userConfig").is_none());
+}
+
+/* REQ-MCP-029: the reproducible OpenAI ZIP contains only declared remote plugin files and preserves the hosted authentication declaration */
+#[test]
+fn hosted_archive_is_reproducible_and_scoped() {
+    let temporary = tempfile::tempdir().unwrap();
+    let repo = Path::new(env!("CARGO_MANIFEST_DIR"));
+    let build = || {
+        let result = Command::new("python3")
+            .arg(repo.join("scripts/build_openai_plugin.py"))
+            .arg("--out")
+            .arg(temporary.path())
+            .output()
+            .unwrap();
+        assert!(
+            result.status.success(),
+            "{}",
+            String::from_utf8_lossy(&result.stderr)
+        );
+        let path = String::from_utf8(result.stdout).unwrap();
+        path.trim().to_owned()
+    };
+    let archive = build();
+    let first = fs::read(&archive).unwrap();
+    assert_eq!(first, fs::read(build()).unwrap());
+    let checked = Command::new("python3").args(["-c", r#"
+import json,sys,zipfile
+with zipfile.ZipFile(sys.argv[1]) as archive:
+    assert set(archive.namelist()) == {'.codex-plugin/plugin.json','.mcp.json','README.md','LICENSE','assets/icon.png'}
+    manifest=json.loads(archive.read('.codex-plugin/plugin.json'))
+    assert manifest['mcpServers']=='./.mcp.json'
+    server=json.loads(archive.read('.mcp.json'))['mcpServers']['dwg-apify']
+    assert server['extensions']['com.openai']['auth']['headerName']=='X-Api-Key'
+    assert 'headers' not in server
+"#, &archive]).output().unwrap();
+    assert!(
+        checked.status.success(),
+        "{}",
+        String::from_utf8_lossy(&checked.stderr)
+    );
+}

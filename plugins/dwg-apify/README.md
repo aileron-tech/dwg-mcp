@@ -34,3 +34,15 @@ and report the number of pages and native text labels.
 
 [Privacy](https://cad.aileron-tech.com/privacy) |
 [Documentation and support](https://github.com/aileron-tech/dwg-mcp/issues)
+
+## OpenAI package
+
+Run `python3 scripts/build_openai_plugin.py --out /tmp/cad-plugin` from the
+repository to produce the hosted OpenAI ZIP, preserving the `dwg-apify` name.
+The package declares custom-header `api_key` authentication through `X-Api-Key`,
+with no embedded key, literal headers or local executable.
+
+The OpenAI submission portal currently lacks an API-key connection form,
+including custom-header keys. Contact OpenAI to complete that setup; the ZIP
+alone does not complete publication. Do not mark the protected server as
+unauthenticated. See the [authentication limitation](https://developers.openai.com/plugins/deploy/submission#authentication-limitations).

@@ -1,0 +1,36 @@
+{
+  "name": "dwg-apify",
+  "version": "0.1.1",
+  "description": "Read DWG, DXF and SVG drawings through Aileron hosted CAD MCP.",
+  "author": {
+    "name": "Aileron Technologies"
+  },
+  "homepage": "https://cad.aileron-tech.com",
+  "repository": "https://github.com/aileron-tech/dwg-mcp",
+  "license": "MPL-2.0",
+  "keywords": [
+    "cad",
+    "dwg",
+    "dxf",
+    "svg"
+  ],
+  "mcpServers": "./codex.mcp.json",
+  "requires_local_executor": false,
+  "interface": {
+    "displayName": "Aileron CAD",
+    "shortDescription": "Read DWG, DXF and SVG",
+    "longDescription": "Parse a drawing from a public HTTPS URL and inspect native text, metadata and PNG previews. The hosted MCP provides parse_url, get_result and get_job, with account-scoped cached results. Configure a shared Aileron API key through supported connection setup. Local file parsing and cache management remain available in the separate local server.",
+    "developerName": "Aileron Technologies",
+    "category": "Developer Tools",
+    "websiteURL": "https://cad.aileron-tech.com",
+    "supportURL": "https://github.com/aileron-tech/dwg-mcp/issues",
+    "privacyPolicyURL": "https://platform.aileron-tech.com/privacy",
+    "termsOfServiceURL": "https://platform.aileron-tech.com/terms",
+    "defaultPrompt": [
+      "Parse this drawing URL and summarize its pages and text labels.",
+      "Find the title-block labels in this drawing."
+    ],
+    "composerIcon": "./assets/icon.png",
+    "logo": "./assets/icon.png"
+  }
+}
