@@ -2,7 +2,10 @@
   "mcpServers": {
     "dwg-apify": {
       "type": "http",
-      "url": "https://mcp.apify.com/?tools=aileron-tech/dwg-apify&telemetry-enabled=false"
+      "url": "https://cad.aileron-tech.com/mcp",
+      "headers": {
+        "X-Api-Key": "${user_config.api_key}"
+      }
     }
   }
 }

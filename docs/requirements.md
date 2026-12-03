@@ -44,6 +44,9 @@ block of the tool the requirement belongs to.
 | REQ-MCP-022 | a missing required argument is rejected and named | `tests/mcp_definitions.rs::missing_required_argument_is_rejected` |
 | REQ-MCP-023 | an argument of the wrong type is rejected | `tests/mcp_definitions.rs::wrong_argument_type_is_rejected` |
 | REQ-MCP-024 | the server survives a failed call and answers the next one | `tests/mcp_definitions.rs::server_keeps_serving_after_errors` |
+| REQ-MCP-025 | tenant identity is accepted only after gateway bearer authentication | `tests/mcp_http.rs::tenant_identity_requires_gateway_authentication` |
+| REQ-MCP-026 | one tenant cannot read another tenant's persisted drawing job or result | `tests/mcp_http.rs::tenant_job_and_result_reads_are_isolated` |
+| REQ-MCP-027 | tenant mode preserves the remote tool surface and public HTTPS restriction | `tests/mcp_http.rs::tenant_mode_preserves_remote_tool_and_download_boundaries` |
 
 ## parse_file
 

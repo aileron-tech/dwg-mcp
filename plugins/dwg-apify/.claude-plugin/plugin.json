@@ -1,12 +1,22 @@
 {
   "name": "dwg-apify",
-  "version": "0.1.0",
-  "description": "Convert DWG, DXF and SVG drawings into previews, native text and metadata.",
+  "version": "0.1.1",
+  "description": "Read DWG, DXF and SVG drawings from public HTTPS URLs with Aileron's hosted CAD MCP: previews, native text and metadata.",
   "author": {
     "name": "Aileron Technologies"
   },
-  "homepage": "https://apify.com/aileron-tech/dwg-apify",
+  "homepage": "https://cad.aileron-tech.com",
+  "privacyPolicyUrl": "https://cad.aileron-tech.com/privacy",
   "repository": "https://github.com/aileron-tech/dwg-mcp",
   "license": "MPL-2.0",
-  "keywords": ["cad", "dwg", "dxf", "svg"]
+  "keywords": ["cad", "dwg", "dxf", "svg"],
+  "userConfig": {
+    "api_key": {
+      "type": "string",
+      "title": "Aileron API key",
+      "description": "Your shared MCP API key from https://platform.aileron-tech.com",
+      "required": true,
+      "sensitive": true
+    }
+  }
 }

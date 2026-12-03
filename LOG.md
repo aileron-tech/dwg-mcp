@@ -127,3 +127,65 @@ The HTTP router still offers the same three remote drawing tools.
 Verification: HTTP authentication, tool definitions, and URL parsing tests.
 The web gateway also exercises same-account caching and cross-account reads
 through Docker Compose.
+
+## 2026-12-03 - Prepare the existing Claude plugin for hosted CAD
+
+Keep the existing `plugins/dwg-apify` path and plugin/server identifier, and
+prepare version 0.1.1 for `https://cad.aileron-tech.com/mcp`. A required,
+sensitive Claude `userConfig.api_key` supplies `X-Api-Key`. Replace the Apify
+Actor, dataset, batch and per-drawing billing claims with the actual three-tool
+hosted workflow and the limits of server-side artifact paths. Link the CAD
+homepage and privacy policy. Local stdio tools remain available separately.
+
+The renderer's existing trusted bearer token and 32-character lowercase hex
+`X-Dwg-Account` contract stays intact. The platform gateway owns shared-key
+validation, subscription entitlement and mapping its account identity into
+this tenant namespace. No renderer, downloader, billing, host or database
+behavior changes are required in this repository for that boundary.
+
+Add real-process HTTP checks (REQ-MCP-025 to 027) for authentication before
+tenant selection, malformed/missing tenant rejection without cache creation,
+cross-account job/label/image denial with successful owner reads, the three
+remote tools and rejection of local/private/non-HTTPS downloads. The isolation
+fixture is a generated DWG parsed by the real Service, not fabricated cache
+JSON. Make the existing non-tenant HTTP test independent of an inherited
+`DWG_MCP_HTTP_TENANTS` environment variable. Regenerate the requirement register.
+
+Wingbox evidence:
+- Before reads: `quick` for remote, http, tenant, gateway, fetch, main, server,
+  fixtures and gen_requirements; `analyze src/service`, `analyze src/main`,
+  `analyze tests/mcp_get_result`, `analyze tests/common`;
+  `entity Service --positions`.
+- Before edits: `impact src/http.rs tests/mcp_http.rs
+  plugins/dwg-apify/.mcp.json plugins/dwg-apify/.claude-plugin/plugin.json
+  plugins/dwg-apify/README.md LOG.md docs/requirements.md 2 --json`.
+  `tests/mcp_http.rs` has no graph dependents; its affected check is the
+  `mcp_http` integration target. `src/http.rs` names `src/lib.rs` and
+  `src/main.rs`; none of these production files changed.
+- The three plugin files, LOG and generated requirement document are
+  non-source and have no graph coverage; direct reads and manifest validation
+  cover them. No impact query was deferred until after an edit.
+- Single-thread refresh: `WINGBOX_JOBS=1 wingbox build .`.
+  `diff_functions e9089e9`, `analyze tests/mcp_http`,
+  `usages src/http.rs::serve_tenant` and
+  `usages src/service.rs::Service.parse_file` confirm the test's real Service
+  imports. Rust method calls are reported as unresolved calls, and the graph
+  does not trace the child-process HTTP boundary; execution verifies it.
+
+Publication remains separate: this prepares the existing submission and does
+not publish or assert Marketplace Live. The root must verify deployed
+`X-Api-Key` initialize, tools/list and a real parse before fetching/publishing
+the new source in the portal. Shared subscription checkout is not claimed to
+be live. The current CAD privacy page returns HTTP 200; its legacy credit
+wording was flagged to the platform owner for the subscription rollout.
+
+Verification: `cargo test --release --test mcp_http` passed all four tests
+(0.28 seconds of execution); `cargo clippy --release --all-targets -- -D
+warnings` passed. `rustfmt --check --config skip_children=true
+tests/mcp_http.rs` and `git diff --check` passed. Requirement generation
+reports 166 requirements (156 end-to-end, 10 unit); only the affected HTTP
+test target was run. `claude plugin validate plugins/dwg-apify --strict`
+passed on Claude Code 2.1.334 with no directory findings. Its optional
+marketplace installation advice is left pending a real published location.
+The deployed shared-key flow, billing and portal publication were not verified
+by this change and remain owned by the platform and PhD root sessions.
