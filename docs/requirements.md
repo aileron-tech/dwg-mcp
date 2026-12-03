@@ -229,6 +229,7 @@ block of the tool the requirement belongs to.
 | REQ-MCP-232 | missing and invalid credentials are denied by the live hosted endpoint | `tests/e2e/marketplace.py::negative_auth` |
 | REQ-MCP-233 | live hosted DWG and DXF parses match published synthetic file hashes and native labels | `tests/e2e/marketplace.py::hosted_formats` |
 | REQ-MCP-234 | the requirement generator includes Rust and Python acceptance cases without dropping either language | `tests/e2e/test_marketplace.py::test_requirement_generator_registers_both_languages` |
+| REQ-MCP-235 | cleanup drains a full stdout pipe after termination instead of hanging in process wait | `tests/e2e/test_marketplace.py::test_large_output_cleanup_cannot_hang` |
 
 ## Pure rules (unit tests)
 

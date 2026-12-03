@@ -340,3 +340,16 @@ wingbox usages tests/e2e/core.py::post_rpc and ::run_process; wingbox diff_funct
 Strict mypy passed on the three driver modules; Ruff and example clippy passed.
 Full invocation and prerequisite details are in tests/e2e/README.md. Receipts
 remain outside the public repository, without tokens or raw response bodies.
+
+## 2026-12-03 - Bound cleanup of a full subprocess pipe
+
+A real 10 MB producer exposed a wait-after-kill hang when its unread stdout
+pipe had paused. The regression fills the actual pipe before the adapter reads;
+it failed at the outer two-second deadline with the old cleanup. Cleanup now
+terminates the owned process group, drains the remaining pipe with a separate
+five-second bound and waits for completion. It does not treat an interrupted
+harness as a passing product check. All nine offline tests passed after the
+fix; strict mypy and Ruff passed. The previous 33-check live receipt is preserved
+and was not repeated for this harness-only change. Wingbox impact lists the
+CLI fixture adapter, live runner and offline tests as core.py dependents; the
+existing process tests and new saturated-pipe regression exercise the cleanup.

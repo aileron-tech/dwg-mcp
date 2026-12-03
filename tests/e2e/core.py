@@ -5,6 +5,7 @@ from __future__ import annotations
 import asyncio
 import hashlib
 import json
+import logging
 import os
 import signal
 import zipfile
@@ -169,9 +170,13 @@ async def run_process(
         try:
             os.killpg(process.pid, signal.SIGKILL)
         except ProcessLookupError:
-            if process.returncode is None:
-                await process.wait()
-        await process.wait()
+            logging.getLogger(__name__).debug("Owned process group already exited")
+        # A terminated process can still have a paused, unread stdout pipe.
+        # Drain it before waiting; otherwise wait() can hang after SIGKILL.
+        try:
+            await asyncio.wait_for(process.communicate(), timeout=5)
+        except TimeoutError:
+            raise Failure("process_cleanup_timeout") from None
 
 
 def read_secret(path: Path, field: str, *, service: str = "") -> str:

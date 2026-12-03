@@ -8,6 +8,7 @@ import tempfile
 import unittest
 import zipfile
 from pathlib import Path
+from unittest import mock
 
 from core import Failure, check_coverage, inspect_package, post_rpc, run_process
 
@@ -150,6 +151,32 @@ class HarnessTest(unittest.IsolatedAsyncioTestCase):
                     Path(folder),
                     timeout=2,
                     limit=1024,
+                )
+
+    # /* REQ-MCP-235: cleanup drains a full stdout pipe after termination instead of hanging in process wait */
+    async def test_large_output_cleanup_cannot_hang(self):
+        launch = asyncio.create_subprocess_exec
+
+        async def filled_pipe(*args, **kwargs):
+            process = await launch(*args, **kwargs)
+            await asyncio.sleep(
+                0.1
+            )  # Fill the real pipe before the adapter starts reading.
+            return process
+
+        with tempfile.TemporaryDirectory() as folder:
+            with (
+                self.assertRaises(Failure),
+                mock.patch("core.asyncio.create_subprocess_exec", filled_pipe),
+            ):
+                await asyncio.wait_for(
+                    run_process(
+                        [sys.executable, "-c", "print('x'*10000000)"],
+                        Path(folder),
+                        timeout=1,
+                        limit=1024,
+                    ),
+                    timeout=2,
                 )
 
     # /* REQ-MCP-226: timeout kills running descendants as well as the direct CLI child */
