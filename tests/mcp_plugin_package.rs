@@ -16,6 +16,11 @@ fn hosted_manifests_declare_authentication() {
     assert_eq!(codex["name"], claude["name"]);
     assert_eq!(claude["displayName"], "Aileron CAD");
     assert_eq!(codex["interface"]["displayName"], "Aileron CAD");
+    let capabilities = codex["interface"]["capabilities"]
+        .as_array()
+        .expect("capabilities list");
+    assert!(!capabilities.is_empty());
+    assert!(capabilities.iter().all(Value::is_string));
     assert_eq!(codex["version"], claude["version"]);
     assert_eq!(claude["userConfig"]["api_key"]["required"], true);
     assert_eq!(claude["userConfig"]["api_key"]["sensitive"], true);

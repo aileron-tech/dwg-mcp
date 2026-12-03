@@ -31,6 +31,11 @@
       "Find the title-block labels in this drawing."
     ],
     "composerIcon": "./assets/icon.png",
-    "logo": "./assets/icon.png"
+    "logo": "./assets/icon.png",
+    "capabilities": [
+      "Drawing previews",
+      "Native text labels",
+      "Drawing metadata"
+    ]
   }
 }

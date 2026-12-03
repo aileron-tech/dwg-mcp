@@ -219,3 +219,11 @@ The internal `dwg-apify` name and folder stay unchanged so existing directory
 entries update in place. Native Claude strict validation accepts `displayName`
 with zero findings; package tests verify both display names and rebuild the
 versioned OpenAI archive. Server behavior and credentials are unchanged.
+
+## 2026-12-03 - Supply OpenAI listing capabilities
+
+The live OpenAI package validator rejected the 0.1.2 draft because its listing
+omitted `interface.capabilities`. Added the required array of strings and a
+regression assertion that failed on the omission. Both focused package tests
+pass after the correction; the rebuilt archive keeps the same draft version.
+Native Claude validation does not establish OpenAI package acceptance.
