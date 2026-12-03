@@ -11,7 +11,7 @@ fn document(path: &str) -> Value {
 #[test]
 fn hosted_manifests_declare_authentication() {
     let claude = document("plugins/dwg-apify/.claude-plugin/plugin.json");
-    let codex = document("plugins/dwg-apify/.codex-plugin/plugin.json");
+    let codex = document("plugins/dwg-openai/.codex-plugin/plugin.json");
     assert_eq!(claude["name"], "dwg-apify");
     assert_eq!(codex["name"], claude["name"]);
     assert_eq!(claude["displayName"], "Aileron CAD");
@@ -25,7 +25,8 @@ fn hosted_manifests_declare_authentication() {
     assert_eq!(claude["userConfig"]["api_key"]["required"], true);
     assert_eq!(claude["userConfig"]["api_key"]["sensitive"], true);
     assert_eq!(codex["requires_local_executor"], false);
-    let mcp = document("plugins/dwg-apify/codex.mcp.json");
+    let mcp = document("plugins/dwg-openai/.mcp.json");
+    assert!(mcp.get("$schema").is_none());
     let server = &mcp["mcpServers"]["dwg-apify"];
     assert_eq!(server["url"], "https://cad.aileron-tech.com/mcp");
     assert_eq!(
@@ -37,6 +38,13 @@ fn hosted_manifests_declare_authentication() {
     assert!(server.get("headers").is_none());
     assert!(server.get("command").is_none());
     assert!(codex.get("userConfig").is_none());
+    let mut files: Vec<_> =
+        fs::read_dir(Path::new(env!("CARGO_MANIFEST_DIR")).join("plugins/dwg-apify"))
+            .unwrap()
+            .map(|entry| entry.unwrap().file_name().to_string_lossy().into_owned())
+            .collect();
+    files.sort();
+    assert_eq!(files, [".claude-plugin", ".mcp.json", "README.md"]);
 }
 
 /* REQ-MCP-029: the reproducible OpenAI ZIP contains only declared remote plugin files and preserves the hosted authentication declaration */
@@ -68,7 +76,9 @@ with zipfile.ZipFile(sys.argv[1]) as archive:
     assert set(archive.namelist()) == {'.codex-plugin/plugin.json','.mcp.json','README.md','LICENSE','assets/icon.png'}
     manifest=json.loads(archive.read('.codex-plugin/plugin.json'))
     assert manifest['mcpServers']=='./.mcp.json'
-    server=json.loads(archive.read('.mcp.json'))['mcpServers']['dwg-apify']
+    mcp=json.loads(archive.read('.mcp.json'))
+    assert '$schema' not in mcp
+    server=mcp['mcpServers']['dwg-apify']
     assert server['extensions']['com.openai']['auth']['headerName']=='X-Api-Key'
     assert 'headers' not in server
 "#, &archive]).output().unwrap();

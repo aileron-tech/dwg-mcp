@@ -7,7 +7,7 @@ from pathlib import Path
 import zipfile
 
 REPO = Path(__file__).resolve().parents[1]
-PLUGIN = REPO / "plugins" / "dwg-apify"
+PLUGIN = REPO / "plugins" / "dwg-openai"
 FIXED_TIME = (2026, 1, 1, 0, 0, 0)
 
 
@@ -19,7 +19,7 @@ def build(target_directory: Path) -> Path:
     target = target_directory / f"dwg-apify-openai-plugin-{manifest['version']}-hosted.zip"
     files = {
         ".codex-plugin/plugin.json": (json.dumps(manifest, indent=2) + "\n").encode("utf-8"),
-        ".mcp.json": (PLUGIN / "codex.mcp.json").read_bytes(),
+        ".mcp.json": (PLUGIN / ".mcp.json").read_bytes(),
         "README.md": (PLUGIN / "README.md").read_bytes(),
         "LICENSE": (REPO / "LICENSE").read_bytes(),
         "assets/icon.png": (PLUGIN / "assets/icon.png").read_bytes(),

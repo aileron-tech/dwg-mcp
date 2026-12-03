@@ -227,3 +227,14 @@ omitted `interface.capabilities`. Added the required array of strings and a
 regression assertion that failed on the omission. Both focused package tests
 pass after the correction; the rebuilt archive keeps the same draft version.
 Native Claude validation does not establish OpenAI package acceptance.
+
+## 2026-12-03 - Separate Claude and OpenAI submission roots
+
+Actual cloud validation found two constraints not established by the native
+Claude validator: the submitted Claude directory rejects the added OpenAI
+sidecar files, and the OpenAI MCP loader rejects the `$schema` member. Moved all
+Codex metadata and assets to `plugins/dwg-openai`, leaving the existing Claude
+`plugins/dwg-apify` tree with its original four-file shape. The builder reads
+the separate OpenAI source, without `$schema`. Candidate metadata advances to
+0.1.3 while keeping the Aileron CAD display name and internal dwg-apify identity.
+Tests now assert the clean Claude tree and the actual OpenAI MCP boundary.
