@@ -359,3 +359,8 @@ A transport or cleanup error cannot satisfy a test that expects total timeout,
 and an unrelated Failure cannot satisfy the output-limit check. The independent
 outer TimeoutError remains a failure. All nine focused checks passed; the live
 product receipts were preserved without repetition for this assertion change.
+
+The captured three-tool inventory was also checked for naming: parse_url,
+get_job and get_result are distinct verb_noun names, with no complete-name
+prefix collision, and meet the 3-15 count range. This is an observed local
+assessment; no new Glama score or API rename is claimed.

@@ -65,3 +65,10 @@ The optional agent report is hashed separately; its claims remain separate
 from this protocol/CLI receipt. No model evaluation is fabricated or inferred
 from an HTTP success. Credentials and raw HTTP bodies are never written to
 receipts or stdout. Keep receipts outside the public repository.
+
+## Observed tool naming
+
+The captured live tools/list has three distinct jobs: parse_url, get_job and
+get_result. Each name follows verb_noun; no complete tool name is a prefix of
+another. The count meets the 3-15 range. This is a local assessment of the
+recorded API, not a new Glama score or an API rename.
