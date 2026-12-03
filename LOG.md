@@ -274,3 +274,29 @@ returned the exact native label, an inline PNG and the metadata index, and
 get_job reported completed. This verifies the fixture, not a live OAuth flow.
 Wingbox impact identified the SVG as outside its source graph; existing
 tests/mcp_svg.rs and its real-client harness supplied the validation pattern.
+
+## 2026-12-03 - Clarify marketplace drawing workflows
+
+The OpenAI package 0.1.5 displays DWG, DXF & SVG Parser, matching the native
+input-extension checks. It bundles explicit setup, local dwg2png CLI and hosted
+OAuth MCP skills. The existing aileron-cad identity, dwg-apify server name and
+OAuth settings remain unchanged; the submitted Claude folder is unchanged.
+Five positive and three negative review cases and an actual playground video
+URL are included using the official extensions.com.openai review fields.
+These cases do not assert that assistant prompts were executed.
+
+Wingbox impact preceded edits: the builder and its Rust package test have no
+graph-recorded dependents, while the real archive tests cover their string-based
+process boundary. The graph was stale for previous metadata revisions, so
+current source and archive checks confirmed the result. Metadata and skills
+are non-source graph entries. Both affected tests first failed, then passed;
+archive generation is reproducible and OAuth declarations are checked exactly.
+The focused release clippy check and changed-test rustfmt check passed. A
+repository-wide formatting check reported existing drift outside this change;
+those source files were preserved.
+
+The packaged CLI workflow was also executed with the pinned dwg2png source
+revision 6d3785f7a7d7376f2640f4b502cab4a54ed27350 against the public synthetic SVG
+fixture: --size 3000 --tiles --svg --no-compare produced PNG and SVG pages,
+metadata, exact REVIEW ROOM A native labels, four tiles and report.html.
+No private drawing was read. Both public walkthrough URLs returned 200 video/mp4.

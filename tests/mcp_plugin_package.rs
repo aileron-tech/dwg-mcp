@@ -7,7 +7,7 @@ fn document(path: &str) -> Value {
         .unwrap()
 }
 
-/* REQ-MCP-028: hosted packages preserve the Claude identity and use the distinct Aileron CAD OpenAI identity with OpenAI public-client OAuth while preserving Claude API-key authentication without credentials */
+/* REQ-MCP-028: hosted packages preserve the Claude identity and use the preserved OpenAI identity with accurate DWG, DXF and SVG naming, setup and CLI skills, reviewer cases and public-client OAuth while preserving Claude API-key authentication */
 #[test]
 fn hosted_manifests_declare_authentication() {
     let claude = document("plugins/dwg-apify/.claude-plugin/plugin.json");
@@ -15,17 +15,37 @@ fn hosted_manifests_declare_authentication() {
     assert_eq!(claude["name"], "dwg-apify");
     assert_eq!(codex["name"], "aileron-cad");
     assert_eq!(claude["displayName"], "Aileron CAD");
-    assert_eq!(codex["interface"]["displayName"], "Aileron CAD");
+    assert_eq!(codex["interface"]["displayName"], "DWG, DXF & SVG Parser");
     let capabilities = codex["interface"]["capabilities"]
         .as_array()
         .expect("capabilities list");
     assert!(!capabilities.is_empty());
     assert!(capabilities.iter().all(Value::is_string));
-    assert_eq!(codex["version"], "0.1.4");
+    assert_eq!(codex["version"], "0.1.5");
     assert_eq!(claude["version"], "0.1.3");
     assert_eq!(claude["userConfig"]["api_key"]["required"], true);
     assert_eq!(claude["userConfig"]["api_key"]["sensitive"], true);
     assert_eq!(codex["requires_local_executor"], false);
+    assert_eq!(codex["skills"], "./skills/");
+    let extension = &codex["extensions"]["com.openai"];
+    assert_eq!(
+        extension["onboardingSkill"],
+        "./skills/drawing-setup/SKILL.md"
+    );
+    assert_eq!(
+        extension["review"]["test_cases"]["positive"]
+            .as_array()
+            .unwrap()
+            .len(),
+        5
+    );
+    assert_eq!(
+        extension["review"]["test_cases"]["negative"]
+            .as_array()
+            .unwrap()
+            .len(),
+        3
+    );
     let mcp = document("plugins/dwg-openai/.mcp.json");
     assert!(mcp.get("$schema").is_none());
     let server = &mcp["mcpServers"]["dwg-apify"];
@@ -54,7 +74,7 @@ fn hosted_manifests_declare_authentication() {
     assert_eq!(files, [".claude-plugin", ".mcp.json", "README.md"]);
 }
 
-/* REQ-MCP-029: the reproducible OpenAI ZIP contains only declared remote plugin files and preserves the hosted authentication declaration */
+/* REQ-MCP-029: the reproducible OpenAI ZIP contains only declared hosted and optional CLI skill files and preserves the hosted authentication declaration */
 #[test]
 fn hosted_archive_is_reproducible_and_scoped() {
     let temporary = tempfile::tempdir().unwrap();
@@ -80,9 +100,16 @@ fn hosted_archive_is_reproducible_and_scoped() {
     let checked = Command::new("python3").args(["-c", r#"
 import json,sys,zipfile
 with zipfile.ZipFile(sys.argv[1]) as archive:
-    assert set(archive.namelist()) == {'.codex-plugin/plugin.json','.mcp.json','README.md','LICENSE','assets/icon.png'}
+    assert set(archive.namelist()) == {'.codex-plugin/plugin.json','.mcp.json','README.md','LICENSE','assets/icon.png','skills/drawing-setup/SKILL.md','skills/drawing-cli/SKILL.md','skills/drawing-hosted/SKILL.md'}
     manifest=json.loads(archive.read('.codex-plugin/plugin.json'))
     assert manifest['mcpServers']=='./.mcp.json'
+    assert b'dwg2png' in archive.read('skills/drawing-cli/SKILL.md')
+    assert b'parse_url' in archive.read('skills/drawing-hosted/SKILL.md')
+    assert b'local' in archive.read('skills/drawing-setup/SKILL.md')
+    review=manifest['extensions']['com.openai']['review']['test_cases']
+    assert len(review['positive'])==5 and len(review['negative'])==3
+    for case in review['positive']:
+        assert all(isinstance(case[key],str) and case[key] for key in ['description','prompt','tools_triggered','expected_behavior'])
     mcp=json.loads(archive.read('.mcp.json'))
     assert '$schema' not in mcp
     server=mcp['mcpServers']['dwg-apify']

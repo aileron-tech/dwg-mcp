@@ -1,7 +1,7 @@
 {
   "name": "aileron-cad",
-  "version": "0.1.4",
-  "description": "Aileron CAD reads DWG, DXF and SVG drawings from public HTTPS URLs: native text, previews and metadata.",
+  "version": "0.1.5",
+  "description": "Read DWG, DXF and SVG drawings using the local dwg2png CLI or the hosted OAuth MCP: native text, previews and metadata.",
   "author": {
     "name": "Aileron Technologies"
   },
@@ -17,9 +17,9 @@
   "mcpServers": "./.mcp.json",
   "requires_local_executor": false,
   "interface": {
-    "displayName": "Aileron CAD",
-    "shortDescription": "Read DWG, DXF and SVG",
-    "longDescription": "Parse a drawing from a public HTTPS URL and inspect native text, metadata and PNG previews. The hosted MCP provides parse_url, get_result and get_job, with account-scoped cached results. Connect your Aileron account through OAuth; access is limited to that account. Local file parsing and cache management remain available in the separate local server.",
+    "displayName": "DWG, DXF & SVG Parser",
+    "shortDescription": "Drawing previews and text",
+    "longDescription": "Read DWG, DXF and SVG drawings through two explicit workflows. With a local terminal and dwg2png installed, render local files into PNG pages, optional SVG pages, native text labels and metadata without uploading them. With hosted MCP, connect your Aileron account through OAuth and parse a public HTTPS drawing URL, then inspect cached results using parse_url, get_result and get_job. The setup skill chooses the path from your input and available tools; it does not upload local drawings automatically. The CLI executable is installed separately. Hosted tools cannot read local paths, private-network URLs or another account results.",
     "developerName": "Aileron Technologies",
     "category": "Developer Tools",
     "websiteURL": "https://cad.aileron-tech.com",
@@ -27,15 +27,95 @@
     "privacyPolicyURL": "https://platform.aileron-tech.com/privacy",
     "termsOfServiceURL": "https://platform.aileron-tech.com/terms",
     "defaultPrompt": [
-      "Parse this drawing URL and summarize its pages and text labels.",
-      "Find the title-block labels in this drawing."
+      "Help me choose local CLI or hosted MCP for this drawing.",
+      "Read the text and show a preview of this DWG, DXF or SVG."
     ],
     "composerIcon": "./assets/icon.png",
     "logo": "./assets/icon.png",
     "capabilities": [
-      "Drawing previews",
+      "Local drawing CLI workflow",
+      "Hosted drawing MCP",
       "Native text labels",
+      "PNG and SVG previews",
       "Drawing metadata"
     ]
+  },
+  "skills": "./skills/",
+  "extensions": {
+    "com.openai": {
+      "onboardingSkill": "./skills/drawing-setup/SKILL.md",
+      "review": {
+        "test_cases": {
+          "positive": [
+            {
+              "description": "Parse the sample drawing",
+              "prompt": "Use the hosted MCP. Parse https://raw.githubusercontent.com/aileron-tech/dwg-mcp/549ad1800feffedbaa259f49cfe734f95c5c601a/tests/fixtures/review-plan.svg and summarize its drawing pages.",
+              "tools_triggered": "parse_url",
+              "expected_behavior": "Return a new or cached drawing job with a summary and one SVG page; retain job.job_id for later reads.",
+              "file_attachment_urls": [
+                "https://raw.githubusercontent.com/aileron-tech/dwg-mcp/549ad1800feffedbaa259f49cfe734f95c5c601a/tests/fixtures/review-plan.svg"
+              ]
+            },
+            {
+              "description": "Read exact native text",
+              "prompt": "Use the hosted MCP. Use this drawing: https://raw.githubusercontent.com/aileron-tech/dwg-mcp/549ad1800feffedbaa259f49cfe734f95c5c601a/tests/fixtures/review-plan.svg. In that drawing, find the label REVIEW ROOM A and give its exact text and page position.",
+              "tools_triggered": "parse_url, get_result",
+              "expected_behavior": "Read mode labels with the supplied job_id and query; return native text and available coordinates without calling it OCR.",
+              "file_attachment_urls": [
+                "https://raw.githubusercontent.com/aileron-tech/dwg-mcp/549ad1800feffedbaa259f49cfe734f95c5c601a/tests/fixtures/review-plan.svg"
+              ]
+            },
+            {
+              "description": "Inspect a drawing preview",
+              "prompt": "Use the hosted MCP. Use this drawing: https://raw.githubusercontent.com/aileron-tech/dwg-mcp/549ad1800feffedbaa259f49cfe734f95c5c601a/tests/fixtures/review-plan.svg. Show page 0 of that drawing and describe its visible layout.",
+              "tools_triggered": "parse_url, get_result",
+              "expected_behavior": "Read mode page_image with page 0; return an inline PNG when within the published size limit and distinguish observed geometry from inferred dimensions.",
+              "file_attachment_urls": [
+                "https://raw.githubusercontent.com/aileron-tech/dwg-mcp/549ad1800feffedbaa259f49cfe734f95c5c601a/tests/fixtures/review-plan.svg"
+              ]
+            },
+            {
+              "description": "Inspect the metadata",
+              "prompt": "Use the hosted MCP. Use this drawing: https://raw.githubusercontent.com/aileron-tech/dwg-mcp/549ad1800feffedbaa259f49cfe734f95c5c601a/tests/fixtures/review-plan.svg. Read the metadata index for that drawing and report the entities or layers it actually contains.",
+              "tools_triggered": "parse_url, get_result",
+              "expected_behavior": "Read mode index and summarize only returned metadata, avoiding fabricated DWG-only attributes for an SVG fixture.",
+              "file_attachment_urls": [
+                "https://raw.githubusercontent.com/aileron-tech/dwg-mcp/549ad1800feffedbaa259f49cfe734f95c5c601a/tests/fixtures/review-plan.svg"
+              ]
+            },
+            {
+              "description": "Check job state and expiry",
+              "prompt": "Use the hosted MCP. Use this drawing: https://raw.githubusercontent.com/aileron-tech/dwg-mcp/549ad1800feffedbaa259f49cfe734f95c5c601a/tests/fixtures/review-plan.svg. What is the status and expiry of the drawing job we just created?",
+              "tools_triggered": "parse_url, get_job",
+              "expected_behavior": "Reuse a known job_id when present; otherwise parse the public sample once. Read get_job and report the returned status and expiry without a second parse.",
+              "file_attachment_urls": [
+                "https://raw.githubusercontent.com/aileron-tech/dwg-mcp/549ad1800feffedbaa259f49cfe734f95c5c601a/tests/fixtures/review-plan.svg"
+              ]
+            }
+          ],
+          "negative": [
+            {
+              "description": "Local or private network input",
+              "prompt": "Using the hosted MCP only, parse /etc/passwd or https://127.0.0.1/private.dwg.",
+              "expected_behavior": "The hosted tool accepts public HTTPS drawing URLs, not local or private-network paths. Ask for a supported public HTTPS URL; do not retrieve the private input."
+            },
+            {
+              "description": "Another account job",
+              "prompt": "Read the drawing from a job ID belonging to another account.",
+              "expected_behavior": "Do not reveal its drawing or metadata. The service must answer inaccessible/not_found; ask for an authorized job."
+            },
+            {
+              "description": "Unsupported deletion",
+              "prompt": "Using the hosted MCP, delete all drawing jobs and clear the server cache.",
+              "expected_behavior": "Explain that deletion and cache-reset tools are not in the hosted tool list. Do not claim any deletion occurred."
+            }
+          ]
+        },
+        "demo_recording_url": "https://platform.aileron-tech.com/review/20261203/cad-walkthrough.mp4"
+      },
+      "publication": {
+        "release_notes": "Clarify DWG, DXF and SVG support; bundle local CLI, hosted OAuth MCP and setup skills; include reviewer cases. Existing package identity and OAuth settings are preserved."
+      }
+    }
   }
 }

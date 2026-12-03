@@ -24,6 +24,9 @@ def build(target_directory: Path) -> Path:
         "LICENSE": (REPO / "LICENSE").read_bytes(),
         "assets/icon.png": (PLUGIN / "assets/icon.png").read_bytes(),
     }
+    for name in ("drawing-setup", "drawing-cli", "drawing-hosted"):
+        relative = f"skills/{name}/SKILL.md"
+        files[relative] = (PLUGIN / relative).read_bytes()
     with zipfile.ZipFile(target, "w") as archive:
         for name, content in sorted(files.items()):
             info = zipfile.ZipInfo(name, date_time=FIXED_TIME)

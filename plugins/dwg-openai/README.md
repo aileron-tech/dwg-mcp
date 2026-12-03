@@ -1,34 +1,28 @@
-# Aileron CAD
+# DWG, DXF & SVG Parser
 
-Read DWG, DXF and SVG drawings from public HTTPS URLs with the hosted CAD MCP
-at https://cad.aileron-tech.com/mcp. Parse one drawing per call, up to 100 MB,
-then inspect native text, metadata and PNG previews.
+Read DWG, DXF and SVG drawings using either the local `dwg2png` CLI or the hosted
+OAuth MCP. The bundled setup skill selects the route from the input and available
+tools. A local file uses an available terminal; a public URL or explicit hosted
+request uses the connected Aileron account. Missing context prompts one choice.
+Local drawings are not uploaded automatically.
 
-## Connect
+The CLI is installed separately from https://github.com/aileron-tech/dwg2png.
+It writes previews, native text labels and metadata into a chosen new output
+folder. The hosted endpoint is https://cad.aileron-tech.com/mcp and exposes
+`parse_url`, `get_result`, `get_job`. It accepts public HTTPS drawing URLs and
+keeps results in the authenticated account. PDF is not a supported input.
 
-Connect with your Aileron account through the client OAuth flow. This package
-uses a registered public PKCE client and requests `cad:mcp` plus `offline_access`
-for renewable sessions. It contains no client secret, access token or literal
-request headers. The existing API-key connection remains available in clients
-that support it; the separate Claude package is unchanged.
+Connect hosted access through the client OAuth flow. Registered public PKCE
+client and server names are unchanged; credentials remain outside this package.
+The package identity `aileron-cad` and MCP name `dwg-apify` preserve the existing
+connection; the visible name is **DWG, DXF & SVG Parser**. The optional CLI path
+needs a local terminal, while hosted MCP can run without a local executor.
 
-The platform must register the exact redirect URL shown by the client before
-that connection can complete. A package upload alone does not establish a
-working OAuth connection. Never paste passwords or tokens into a conversation.
-
-## Read a drawing
-
-1. Call `parse_url` with the public HTTPS URL of a DWG, DXF or SVG drawing.
-2. Read the summary and keep `job.job_id`.
-3. Use `get_result` for labels, metadata, a page preview or a tile. Use
-   `get_job` for status and expiry.
-
-These are the three hosted tools. Results and downloads are cached for seven
-days within the account. PNG previews and tiles are returned inline up to 5 MB.
-File paths in responses refer to server storage and are not public download
-links. Local-file parsing and cache-management tools belong to the separate
-full local server. The OpenAI package name is `aileron-cad`; its display
-name is **Aileron CAD**. The existing Claude plugin keeps its own identity.
+See the bundled setup, CLI and hosted skills for commands and limits. The package
+includes five positive and three negative hosted review cases using synthetic
+data; those are reviewer instructions, not a claim that ChatGPT prompts were
+executed. The recording demonstrates the real API-key playground; separate
+OAuth protocol and connection checks establish OAuth behavior.
 
 [Privacy](https://platform.aileron-tech.com/privacy) |
 [Support](https://github.com/aileron-tech/dwg-mcp/issues)
