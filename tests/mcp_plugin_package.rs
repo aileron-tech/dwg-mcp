@@ -7,7 +7,7 @@ fn document(path: &str) -> Value {
         .unwrap()
 }
 
-/* REQ-MCP-028: hosted packages preserve the Claude identity and use the distinct Aileron CAD OpenAI identity with protected custom-header authentication without embedding a key */
+/* REQ-MCP-028: hosted packages preserve the Claude identity and use the distinct Aileron CAD OpenAI identity with OpenAI public-client OAuth while preserving Claude API-key authentication without credentials */
 #[test]
 fn hosted_manifests_declare_authentication() {
     let claude = document("plugins/dwg-apify/.claude-plugin/plugin.json");
@@ -21,7 +21,8 @@ fn hosted_manifests_declare_authentication() {
         .expect("capabilities list");
     assert!(!capabilities.is_empty());
     assert!(capabilities.iter().all(Value::is_string));
-    assert_eq!(codex["version"], claude["version"]);
+    assert_eq!(codex["version"], "0.1.4");
+    assert_eq!(claude["version"], "0.1.3");
     assert_eq!(claude["userConfig"]["api_key"]["required"], true);
     assert_eq!(claude["userConfig"]["api_key"]["sensitive"], true);
     assert_eq!(codex["requires_local_executor"], false);
@@ -32,7 +33,13 @@ fn hosted_manifests_declare_authentication() {
     assert_eq!(
         server["extensions"]["com.openai"]["auth"],
         json!({
-            "type": "api_key", "headerScheme": "custom_header", "headerName": "X-Api-Key"
+            "type": "oauth",
+            "client": {"mode": "provided", "clientId": "aileron-openai-cad", "tokenEndpointAuthMethod": "none"},
+            "authorizationServerBase": "https://platform.aileron-tech.com",
+            "authorizationUrl": "https://platform.aileron-tech.com/oauth2/auth",
+            "tokenUrl": "https://platform.aileron-tech.com/oauth2/token",
+            "resource": "https://cad.aileron-tech.com/mcp",
+            "baseScopes": ["cad:mcp", "offline_access"]
         })
     );
     assert!(server.get("headers").is_none());
@@ -79,7 +86,10 @@ with zipfile.ZipFile(sys.argv[1]) as archive:
     mcp=json.loads(archive.read('.mcp.json'))
     assert '$schema' not in mcp
     server=mcp['mcpServers']['dwg-apify']
-    assert server['extensions']['com.openai']['auth']['headerName']=='X-Api-Key'
+    auth=server['extensions']['com.openai']['auth']
+    assert auth['type']=='oauth'
+    assert auth['client']=={'mode':'provided','clientId':'aileron-openai-cad','tokenEndpointAuthMethod':'none'}
+    assert 'clientSecret' not in auth and 'headerName' not in auth
     assert 'headers' not in server
 "#, &archive]).output().unwrap();
     assert!(

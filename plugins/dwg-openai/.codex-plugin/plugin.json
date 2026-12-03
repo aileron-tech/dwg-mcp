@@ -1,6 +1,6 @@
 {
   "name": "aileron-cad",
-  "version": "0.1.3",
+  "version": "0.1.4",
   "description": "Aileron CAD reads DWG, DXF and SVG drawings from public HTTPS URLs: native text, previews and metadata.",
   "author": {
     "name": "Aileron Technologies"
@@ -19,7 +19,7 @@
   "interface": {
     "displayName": "Aileron CAD",
     "shortDescription": "Read DWG, DXF and SVG",
-    "longDescription": "Parse a drawing from a public HTTPS URL and inspect native text, metadata and PNG previews. The hosted MCP provides parse_url, get_result and get_job, with account-scoped cached results. Configure a shared Aileron API key through supported connection setup. Local file parsing and cache management remain available in the separate local server.",
+    "longDescription": "Parse a drawing from a public HTTPS URL and inspect native text, metadata and PNG previews. The hosted MCP provides parse_url, get_result and get_job, with account-scoped cached results. Connect your Aileron account through OAuth; access is limited to that account. Local file parsing and cache management remain available in the separate local server.",
     "developerName": "Aileron Technologies",
     "category": "Developer Tools",
     "websiteURL": "https://cad.aileron-tech.com",

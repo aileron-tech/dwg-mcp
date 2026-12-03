@@ -246,3 +246,19 @@ URL of its existing application. The hosted OpenAI package is therefore named
 `aileron-cad`, displayed as Aileron CAD, while metadata remains at 0.1.3. The ZIP
 filename follows that package name. The existing Claude `dwg-apify` subtree is
 unchanged byte for byte; the package tests retain its independent identity check.
+
+## 2026-12-03 - Prepare OpenAI OAuth connection metadata
+
+The hosted OpenAI package advances independently to 0.1.4 and declares the
+registered public PKCE client aileron-openai-cad, the shared platform issuer,
+its exact CAD resource and cad:mcp plus offline_access scopes. This prepares
+the portal to expose its callback URL for registration; it does not claim a
+completed OAuth login. The existing Claude 0.1.3 four-file subtree remains
+byte-for-byte identical and API-key access is preserved. No secret is packaged.
+
+The two real archive/metadata tests first failed against the API-key manifest,
+then passed against the OAuth metadata. The archive is deterministic and keeps
+the conventional .mcp.json without $schema. Wingbox impact preceded all source
+and test edits; manifest/document paths are outside its source graph. The
+generated requirements document impact was checked after regeneration (a
+pre-edit query miss), and reported not-source.

@@ -47,7 +47,7 @@ block of the tool the requirement belongs to.
 | REQ-MCP-025 | tenant identity is accepted only after gateway bearer authentication | `tests/mcp_http.rs::tenant_identity_requires_gateway_authentication` |
 | REQ-MCP-026 | one tenant cannot read another tenant's persisted drawing job or result | `tests/mcp_http.rs::tenant_job_and_result_reads_are_isolated` |
 | REQ-MCP-027 | tenant mode preserves the remote tool surface and public HTTPS restriction | `tests/mcp_http.rs::tenant_mode_preserves_remote_tool_and_download_boundaries` |
-| REQ-MCP-028 | hosted packages preserve the Claude identity and use the distinct Aileron CAD OpenAI identity with protected custom-header authentication without embedding a key | `tests/mcp_plugin_package.rs::hosted_manifests_declare_authentication` |
+| REQ-MCP-028 | hosted packages preserve the Claude identity and use the distinct Aileron CAD OpenAI identity with OpenAI public-client OAuth while preserving Claude API-key authentication without credentials | `tests/mcp_plugin_package.rs::hosted_manifests_declare_authentication` |
 | REQ-MCP-029 | the reproducible OpenAI ZIP contains only declared remote plugin files and preserves the hosted authentication declaration | `tests/mcp_plugin_package.rs::hosted_archive_is_reproducible_and_scoped` |
 
 ## parse_file

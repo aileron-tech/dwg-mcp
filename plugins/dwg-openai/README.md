@@ -6,15 +6,15 @@ then inspect native text, metadata and PNG previews.
 
 ## Connect
 
-The service requires a shared Aileron API key in the `X-Api-Key` header. Manage
-the account and key at https://platform.aileron-tech.com. Keep the key private;
-do not paste it into a conversation. This package declares custom-header
-API-key authentication and contains no credential or literal request headers.
+Connect with your Aileron account through the client OAuth flow. This package
+uses a registered public PKCE client and requests `cad:mcp` plus `offline_access`
+for renewable sessions. It contains no client secret, access token or literal
+request headers. The existing API-key connection remains available in clients
+that support it; the separate Claude package is unchanged.
 
-The OpenAI submission portal currently lacks an API-key connection form,
-including custom-header keys. Contact OpenAI to complete setup; uploading this
-archive alone does not establish a working connection. Do not mark the
-protected service as unauthenticated. See the [authentication limitation](https://developers.openai.com/plugins/deploy/submission#authentication-limitations).
+The platform must register the exact redirect URL shown by the client before
+that connection can complete. A package upload alone does not establish a
+working OAuth connection. Never paste passwords or tokens into a conversation.
 
 ## Read a drawing
 
