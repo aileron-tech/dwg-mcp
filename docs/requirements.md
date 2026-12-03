@@ -29,7 +29,7 @@ block of the tool the requirement belongs to.
 | REQ-MCP-006 | every tool has a display title that says more than its name | `tests/mcp_definitions.rs::every_tool_has_a_meaningful_title` |
 | REQ-MCP-007 | every description names a sibling tool to use instead | `tests/mcp_definitions.rs::every_description_names_an_alternative_tool` |
 | REQ-MCP-008 | descriptions start with what the tool does and stay bounded | `tests/mcp_definitions.rs::descriptions_are_front_loaded_and_bounded` |
-| REQ-MCP-009 | every input parameter carries a description | `tests/mcp_definitions.rs::every_input_parameter_is_described` |
+| REQ-MCP-009 | input parameters describe their purpose and publish the enforced numeric bounds | `tests/mcp_definitions.rs::input_parameters_describe_their_valid_values` |
 | REQ-MCP-010 | input schemas are closed objects | `tests/mcp_definitions.rs::input_schemas_reject_unknown_properties` |
 | REQ-MCP-011 | every tool declares an output schema | `tests/mcp_definitions.rs::every_tool_declares_an_output_schema` |
 | REQ-MCP-012 | every tool declares all four behaviour hints | `tests/mcp_definitions.rs::every_tool_declares_all_four_hints` |

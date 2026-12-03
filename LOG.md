@@ -364,3 +364,32 @@ The captured three-tool inventory was also checked for naming: parse_url,
 get_job and get_result are distinct verb_noun names, with no complete-name
 prefix collision, and meet the 3-15 count range. This is an observed local
 assessment; no new Glama score or API rename is claimed.
+
+## 2026-12-03 - Match tool metadata to enforced input rules
+
+The published numeric schemas allowed zero although rendering size and paging
+reject it. Size now declares the existing 512-12000 range, label paging 1-500,
+and job paging 1-100 using the runtime constants. HTTP-only parameter text now
+requires a public HTTPS URL and identifies jobs through parse_url; it no longer
+recommends unavailable local tools. The eight-tool local descriptions remain
+unchanged. Tool names, argument names, defaults and execution are unchanged;
+page and tile limits still come from each drawing's summary.
+
+Both regressions failed before the fix: the schema minimum was zero, and hosted
+get_job still referred to parse_file/list_jobs. Afterward, 69 affected tests
+passed: mcp_definitions (24), mcp_http (4), mcp_get_result (31) and library rules
+(10). cargo clippy --release --all-targets -- -D warnings passed. The requirement
+register was regenerated. The immutable earlier live metadata snapshot remains
+the assessment baseline; these local results do not claim a deployed update.
+
+Wingbox analyze/impact ran before edits on contract.rs, server.rs and both test
+files. Contract dependents include domain, fetch, service, store, server, lib,
+http, main and get_result/HTTP tests. The real stdio/HTTP tests cover transport
+serialization; get_result covers service/store use, and library tests cover the
+pure rules. Test modules have no graph-recorded dependents. Documentation is
+outside the source graph. The existing graph was stale for earlier test edits;
+source reads and executed checks confirmed the scoped dependency assessment.
+The current graph does not resolve a direct caller for DwgServer.for_http and
+attributes the adjacent impl diff to structured. Those are graph limitations,
+not untested-code claims; the real HTTP regression exercises the factory and
+its serialized tool metadata.

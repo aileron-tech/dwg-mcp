@@ -319,6 +319,25 @@ fn tenant_mode_preserves_remote_tool_and_download_boundaries() {
         .collect();
     names.sort_unstable();
     assert_eq!(names, ["get_job", "get_result", "parse_url"]);
+    for tool in list["result"]["tools"].as_array().unwrap() {
+        let metadata = tool.to_string();
+        for unavailable in ["parse_file", "list_jobs", "reset_url_cache", "reset_file_cache"] {
+            assert!(!metadata.contains(unavailable), "undeclared tool in hosted metadata: {metadata}");
+        }
+        let properties = &tool["inputSchema"]["properties"];
+        match tool["name"].as_str().unwrap() {
+            "parse_url" => {
+                assert!(properties["url"]["description"].as_str().unwrap().contains("public HTTPS"));
+                assert_eq!(properties["size"]["minimum"].as_f64(), Some(512.0));
+                assert_eq!(properties["size"]["maximum"].as_f64(), Some(12000.0));
+            }
+            "get_result" => {
+                assert_eq!(properties["limit"]["minimum"].as_f64(), Some(1.0));
+                assert_eq!(properties["limit"]["maximum"].as_f64(), Some(500.0));
+            }
+            _ => {}
+        }
+    }
     for name in [
         "parse_file",
         "list_jobs",

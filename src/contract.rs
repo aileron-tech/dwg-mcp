@@ -37,6 +37,7 @@ pub struct ParseFileInput {
     /// Long edge of each page image in pixels, 512 to 12000. Default 3000. A different
     /// size is a different cache entry.
     #[serde(default)]
+    #[schemars(range(min = SIZE_MIN, max = SIZE_MAX))]
     pub size: Option<u32>,
     /// Also cut each page into readable 1500 px tiles for vision models. Default true. A
     /// different value is a different cache entry.
@@ -53,6 +54,7 @@ pub struct ParseUrlInput {
     /// Long edge of each page image in pixels, 512 to 12000. Default 3000. A different
     /// size is a different cache entry.
     #[serde(default)]
+    #[schemars(range(min = SIZE_MIN, max = SIZE_MAX))]
     pub size: Option<u32>,
     /// Also cut each page into readable 1500 px tiles for vision models. Default true. A
     /// different value is a different cache entry.
@@ -103,6 +105,7 @@ pub struct GetResultInput {
     pub col: Option<u32>,
     /// Labels only: page size, 1 to 500. Default 100.
     #[serde(default)]
+    #[schemars(range(min = 1, max = LABELS_LIMIT_MAX))]
     pub limit: Option<u32>,
     /// Labels only: the next_cursor of the previous call, to continue the listing.
     #[serde(default)]
@@ -121,6 +124,7 @@ pub struct JobIdInput {
 pub struct ListJobsInput {
     /// Page size, 1 to 100. Default 50.
     #[serde(default)]
+    #[schemars(range(min = 1, max = JOBS_LIMIT_MAX))]
     pub limit: Option<u32>,
     /// The next_cursor of the previous call, to continue the listing.
     #[serde(default)]

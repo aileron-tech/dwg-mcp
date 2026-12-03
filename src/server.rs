@@ -65,20 +65,31 @@ impl DwgServer {
     pub(crate) fn for_http(service: Service) -> Self {
         let mut server = Self::new(service);
         server.instructions = "Parse DWG, DXF and SVG drawings from public HTTPS URLs. Start with parse_url, then use get_result to read the drawing or get_job to check its status. PNG previews and tiles can be returned inline. Paths in results refer to server storage.";
-        server.tool_router.map.retain(|name, route| match name.as_ref() {
-            "parse_url" => {
-                route.attr.description = Some("Download a DWG, DXF or SVG drawing from a public HTTPS URL and return a job and drawing summary. Use get_result to read pages, native text or metadata. Drawings and downloads are cached for seven days. The file limit is 100 MB.".into());
-                true
-            }
-            "get_result" => {
-                route.attr.description = Some("Read the summary, labels, metadata index or PNG preview for a drawing job. PNG previews and tiles are returned inline up to 5 MB. Artifact paths refer to server storage. Use get_job for job status and expiry.".into());
-                true
-            }
-            "get_job" => {
-                route.attr.description = Some("Read status, timing and expiry for a drawing job ID. Use get_result to read the drawing.".into());
-                true
-            }
-            _ => false,
+        server.tool_router.map.retain(|name, route| {
+            let (description, parameter, parameter_description) = match name.as_ref() {
+                "parse_url" => (
+                    "Download a DWG, DXF or SVG drawing from a public HTTPS URL and return a job and drawing summary. Use get_result to read pages, native text or metadata. Drawings and downloads are cached for seven days. The file limit is 100 MB.",
+                    "url",
+                    "A public HTTPS URL of a .dwg, .dxf or .svg drawing, at most 100 MB. The file name comes from Content-Disposition or the URL path. Private hosts and custom ports are not supported.",
+                ),
+                "get_result" => (
+                    "Read the summary, labels, metadata index or PNG preview for a drawing job. PNG previews and tiles are returned inline up to 5 MB. Artifact paths refer to server storage. Use get_job for job status and expiry.",
+                    "job_id",
+                    "The job.job_id returned by parse_url for this account's drawing.",
+                ),
+                "get_job" => (
+                    "Read status, timing and expiry for a drawing job ID. Use get_result to read the drawing.",
+                    "job_id",
+                    "The job.job_id returned by parse_url for this account's drawing.",
+                ),
+                _ => return false,
+            };
+            route.attr.description = Some(description.into());
+            let properties = Arc::make_mut(&mut route.attr.input_schema)
+                .get_mut("properties")
+                .expect("generated tool input schema contains properties");
+            properties[parameter]["description"] = parameter_description.into();
+            true
         });
         server
     }

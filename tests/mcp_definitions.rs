@@ -116,15 +116,32 @@ async fn descriptions_are_front_loaded_and_bounded() {
     h.stop().await;
 }
 
-/* REQ-MCP-009: every input parameter carries a description */
+/* REQ-MCP-009: input parameters describe their purpose and publish the enforced numeric bounds */
 #[tokio::test]
-async fn every_input_parameter_is_described() {
+async fn input_parameters_describe_their_valid_values() {
     let h = Harness::start().await;
     for tool in h.tools().await {
         let props = tool["inputSchema"]["properties"].as_object().cloned().unwrap_or_default();
         for (param, schema) in props {
             let text = schema["description"].as_str().unwrap_or("");
             assert!(text.len() >= 20, "{}.{param} is not described", tool["name"]);
+            let bounds = match (tool["name"].as_str().unwrap(), param.as_str()) {
+                ("parse_file" | "parse_url", "size") => Some((512.0, 12000.0)),
+                ("get_result", "limit") => Some((1.0, 500.0)),
+                ("list_jobs", "limit") => Some((1.0, 100.0)),
+                _ => None,
+            };
+            if let Some((minimum, maximum)) = bounds {
+                assert_eq!(schema["minimum"].as_f64(), Some(minimum), "{}.{param}", tool["name"]);
+                assert_eq!(schema["maximum"].as_f64(), Some(maximum), "{}.{param}", tool["name"]);
+            }
+        }
+        match tool["name"].as_str().unwrap() {
+            "parse_url" => assert!(tool["inputSchema"]["properties"]["url"]["description"]
+                .as_str().unwrap().starts_with("http or https")),
+            "get_job" => assert!(tool["inputSchema"]["properties"]["job_id"]["description"]
+                .as_str().unwrap().contains("list_jobs")),
+            _ => {}
         }
     }
     h.stop().await;
