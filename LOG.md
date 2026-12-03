@@ -353,3 +353,9 @@ fix; strict mypy and Ruff passed. The previous 33-check live receipt is preserve
 and was not repeated for this harness-only change. Wingbox impact lists the
 CLI fixture adapter, live runner and offline tests as core.py dependents; the
 existing process tests and new saturated-pipe regression exercise the cleanup.
+
+The offline timeout/output regressions now assert their exact Failure codes.
+A transport or cleanup error cannot satisfy a test that expects total timeout,
+and an unrelated Failure cannot satisfy the output-limit check. The independent
+outer TimeoutError remains a failure. All nine focused checks passed; the live
+product receipts were preserved without repetition for this assertion change.

@@ -60,9 +60,13 @@ class HarnessTest(unittest.IsolatedAsyncioTestCase):
             self.assertEqual(inventory.skills, ("setup",))
             self.assertEqual(len(inventory.sha256), 64)
             check_coverage(inventory.skills, ("parse",), ("setup",), ("parse",))
-            with self.assertRaises(Failure):
+            with self.assertRaisesRegex(
+                Failure, "^declared_inventory_case_mapping_mismatch$"
+            ):
                 check_coverage(inventory.skills, ("parse",), (), ("parse",))
-            with self.assertRaises(Failure):
+            with self.assertRaisesRegex(
+                Failure, "^declared_inventory_case_mapping_mismatch$"
+            ):
                 check_coverage(
                     inventory.skills, ("parse", "new_tool"), ("setup",), ("parse",)
                 )
@@ -96,7 +100,7 @@ class HarnessTest(unittest.IsolatedAsyncioTestCase):
         server = await asyncio.start_server(handler, "127.0.0.1", 0)
         try:
             url = f"http://127.0.0.1:{server.sockets[0].getsockname()[1]}"
-            with self.assertRaises(Failure):
+            with self.assertRaisesRegex(Failure, "^http_total_timeout$"):
                 await post_rpc(url, {}, {"id": 1}, timeout=0.15)
             await asyncio.wait_for(closed.wait(), 2)
         finally:
@@ -134,7 +138,7 @@ class HarnessTest(unittest.IsolatedAsyncioTestCase):
         with tempfile.TemporaryDirectory() as folder:
             marker = Path(folder) / "pid"
             program = f"import os,time,pathlib;pathlib.Path({str(marker)!r}).write_text(str(os.getpid()));time.sleep(30)"
-            with self.assertRaises(Failure):
+            with self.assertRaisesRegex(Failure, "^process_total_timeout$"):
                 await run_process(
                     [sys.executable, "-c", program], Path(folder), timeout=0.2
                 )
@@ -145,7 +149,7 @@ class HarnessTest(unittest.IsolatedAsyncioTestCase):
     # /* REQ-MCP-224: excessive process output is bounded and terminated */
     async def test_process_output_limit_is_enforced(self):
         with tempfile.TemporaryDirectory() as folder:
-            with self.assertRaises(Failure):
+            with self.assertRaisesRegex(Failure, "^process_output_limit$"):
                 await run_process(
                     [sys.executable, "-c", "print('x'*20000)"],
                     Path(folder),
@@ -166,7 +170,7 @@ class HarnessTest(unittest.IsolatedAsyncioTestCase):
 
         with tempfile.TemporaryDirectory() as folder:
             with (
-                self.assertRaises(Failure),
+                self.assertRaisesRegex(Failure, "^process_output_limit$"),
                 mock.patch("core.asyncio.create_subprocess_exec", filled_pipe),
             ):
                 await asyncio.wait_for(
@@ -189,7 +193,7 @@ class HarnessTest(unittest.IsolatedAsyncioTestCase):
                 f"p=subprocess.Popen([sys.executable,'-c',{child!r}]);"
                 f"pathlib.Path({str(marker)!r}).write_text(str(p.pid));time.sleep(30)"
             )
-            with self.assertRaises(Failure):
+            with self.assertRaisesRegex(Failure, "^process_total_timeout$"):
                 await run_process(
                     [sys.executable, "-c", program], Path(folder), timeout=0.5
                 )
@@ -216,7 +220,7 @@ class HarnessTest(unittest.IsolatedAsyncioTestCase):
         server = await asyncio.start_server(handler, "127.0.0.1", 0)
         try:
             url = f"http://127.0.0.1:{server.sockets[0].getsockname()[1]}"
-            with self.assertRaises(Failure):
+            with self.assertRaisesRegex(Failure, "^http_response_limit$"):
                 await post_rpc(url, {}, {"id": 1}, timeout=2, limit=1000)
         finally:
             server.close()
