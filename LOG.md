@@ -262,3 +262,15 @@ the conventional .mcp.json without $schema. Wingbox impact preceded all source
 and test edits; manifest/document paths are outside its source graph. The
 generated requirements document impact was checked after regeneration (a
 pre-edit query miss), and reported not-source.
+
+## 2026-12-03 - Supply a public synthetic review drawing
+
+Added tests/fixtures/review-plan.svg as a stable sample for marketplace review.
+It contains only invented geometry and three synthetic labels, including
+REVIEW ROOM A. No real building or customer drawing is included.
+
+The real local MCP binary parsed this exact file into one page; get_result
+returned the exact native label, an inline PNG and the metadata index, and
+get_job reported completed. This verifies the fixture, not a live OAuth flow.
+Wingbox impact identified the SVG as outside its source graph; existing
+tests/mcp_svg.rs and its real-client harness supplied the validation pattern.
