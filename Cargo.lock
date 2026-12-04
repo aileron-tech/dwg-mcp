@@ -440,6 +440,8 @@ dependencies = [
  "axum",
  "base64 0.22.1",
  "dwg2png",
+ "getrandom 0.4.3",
+ "libc",
  "rmcp",
  "schemars",
  "serde",

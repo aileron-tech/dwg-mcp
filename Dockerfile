@@ -8,7 +8,7 @@ COPY src ./src
 RUN --mount=type=cache,target=/usr/local/cargo/registry \
     --mount=type=cache,target=/usr/local/cargo/git \
     --mount=type=cache,target=/src/target \
-    cargo build --release --locked --bin dwg-mcp \
+    CARGO_BUILD_JOBS=1 cargo build --release --locked --bin dwg-mcp \
  && cp target/release/dwg-mcp /usr/local/bin/dwg-mcp
 
 # ---- runtime stage ----

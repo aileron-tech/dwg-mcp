@@ -15,6 +15,7 @@ block of the tool the requirement belongs to.
 | parse_url and reset_url_cache | REQ-MCP-150 to 199 |
 | DXF input | REQ-MCP-200 to 219 |
 | Marketplace acceptance harness | REQ-MCP-220 to 249 |
+| Atomic hosted processing | REQ-MCP-250 to 279 |
 | Pure rules (unit tests) | REQ-MCP-U01 onwards |
 
 ## Server and tool definitions
@@ -230,6 +231,21 @@ block of the tool the requirement belongs to.
 | REQ-MCP-233 | live hosted DWG and DXF parses match published synthetic file hashes and native labels | `tests/e2e/marketplace.py::hosted_formats` |
 | REQ-MCP-234 | the requirement generator includes Rust and Python acceptance cases without dropping either language | `tests/e2e/test_marketplace.py::test_requirement_generator_registers_both_languages` |
 | REQ-MCP-235 | cleanup drains a full stdout pipe after termination instead of hanging in process wait | `tests/e2e/test_marketplace.py::test_large_output_cleanup_cannot_hang` |
+
+## Atomic hosted processing
+
+| Id | Requirement | Test |
+|----|-------------|------|
+| REQ-MCP-250 | native DWG DXF and SVG uploads return inline previews only after all operation files are deleted | `tests/mcp_process.rs::native_formats_finish_with_inline_preview_and_no_files` |
+| REQ-MCP-251 | authentication and owner identity are required before reading an upload body | `tests/mcp_process.rs::process_rejects_missing_auth_and_invalid_owner` |
+| REQ-MCP-252 | invalid drawings and invalid result selection delete original and staging files before returning errors | `tests/mcp_process.rs::process_errors_leave_no_operation_files` |
+| REQ-MCP-253 | an overflowing child stdout or stderr is killed and reaped without blocking on full pipes | `src/process_runner.rs::overflowing_worker_pipes_finish_with_original_error` |
+| REQ-MCP-254 | timeout and caller cancellation kill the owned worker process group and permit later work | `src/process_runner.rs::deadlines_and_cancellation_reap_stubborn_worker_and_child` |
+| REQ-MCP-255 | crash cleanup removes only expired owned operation subtrees and preserves unrelated legacy files | `tests/mcp_process.rs::startup_janitor_deletes_abandoned_operations_only` |
+| REQ-MCP-256 | oversized and concurrent partial bodies are rejected before creating operation files | `tests/mcp_process.rs::request_admission_is_bounded_and_recovers_after_disconnect` |
+| REQ-MCP-257 | atomic SVG and metadata selections are inline and contain no expired server file path | `tests/mcp_process.rs::atomic_selections_are_self_contained` |
+| REQ-MCP-258 | the crash janitor never removes active work even when its lease is already aged | `src/process.rs::janitor_skips_active_operation_until_gate_released` |
+| REQ-MCP-259 | transient storage refuses symlink owners and janitor never follows symlinks into unrelated files | `src/process_store.rs::symlink_storage_never_writes_or_deletes_outside_operation_root` |
 
 ## Pure rules (unit tests)
 

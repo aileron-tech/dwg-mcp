@@ -14,6 +14,7 @@ BLOCKS = [
     ("parse_url and reset_url_cache", 150, 199),
     ("DXF input", 200, 219),
     ("Marketplace acceptance harness", 220, 249),
+    ("Atomic hosted processing", 250, 279),
 ]
 TAG = re.compile(r"\s*(?:# )?/\* (REQ-MCP-(U?)(\d+)): (.*) \*/")
 FN = re.compile(r"\s*(?:async )?(?:fn|def) (\w+)")

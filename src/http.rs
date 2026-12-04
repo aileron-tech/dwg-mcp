@@ -19,6 +19,9 @@ use tower::ServiceExt;
 use crate::{server::DwgServer, service::Service};
 
 async fn authenticate(State(expected): State<[u8; 32]>, request: Request, next: Next) -> Response {
+    if request.headers().get_all(header::AUTHORIZATION).iter().count() != 1 {
+        return (StatusCode::UNAUTHORIZED, [(header::WWW_AUTHENTICATE, "Bearer")]).into_response();
+    }
     let token = request
         .headers()
         .get(header::AUTHORIZATION)
@@ -53,9 +56,13 @@ struct TenantGateway {
     font: Arc<ab_glyph::FontVec>,
     config: StreamableHttpServerConfig,
     gate: Mutex<()>,
+    processor: Arc<crate::process::Processor>,
 }
 
 async fn serve_tenant(State(gateway): State<Arc<TenantGateway>>, request: Request) -> Response {
+    if request.headers().get_all("x-dwg-account").iter().count() != 1 {
+        return StatusCode::BAD_REQUEST.into_response();
+    }
     let tenant = request
         .headers()
         .get("x-dwg-account")
@@ -78,7 +85,7 @@ async fn serve_tenant(State(gateway): State<Arc<TenantGateway>>, request: Reques
         eprintln!("dwg-mcp: unable to open a tenant cache");
         return StatusCode::INTERNAL_SERVER_ERROR.into_response();
     };
-    match transport(DwgServer::for_http(service), gateway.config.clone())
+    match transport(DwgServer::for_http(service, gateway.processor.clone(), tenant.to_string()), gateway.config.clone())
         .oneshot(request)
         .await
     {
@@ -111,26 +118,30 @@ pub fn run(font_path: &str, cache_dir: PathBuf) -> Result<(), String> {
         .with_legacy_session_mode(false)
         .with_json_response(true)
         .with_max_request_body_bytes(64 * 1024);
+    let processor = Arc::new(crate::process::Processor::new(cache_dir.clone(), font_path.to_string()));
+    let process_routes = Router::new().route("/process", axum::routing::post(crate::process::upload)).with_state(processor.clone());
     let routes = if std::env::var("DWG_MCP_HTTP_TENANTS").as_deref() == Ok("1") {
         let gateway = TenantGateway {
             cache_dir,
             font,
             config,
             gate: Mutex::new(()),
+            processor: processor.clone(),
         };
         Router::new()
             .route("/mcp", axum::routing::any(serve_tenant))
             .with_state(Arc::new(gateway))
     } else {
         let service = Service::for_http(cache_dir, font).map_err(|error| error.to_string())?;
-        Router::new().route_service("/mcp", transport(DwgServer::for_http(service), config))
+        Router::new().route_service("/mcp", transport(DwgServer::for_http(service, processor.clone(), crate::domain::hex(&token_hash[..16])), config))
     };
-    let app = routes.layer(middleware::from_fn_with_state(token_hash, authenticate));
+    let app = routes.merge(process_routes).layer(middleware::from_fn_with_state(token_hash, authenticate));
     let runtime = tokio::runtime::Builder::new_multi_thread()
         .enable_all()
         .build()
         .map_err(|error| format!("start runtime: {error}"))?;
     runtime.block_on(async {
+        processor.start_janitor();
         let listener = tokio::net::TcpListener::bind(&bind)
             .await
             .map_err(|error| format!("bind HTTP server at {bind}: {error}"))?;

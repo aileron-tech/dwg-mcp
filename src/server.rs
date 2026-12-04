@@ -34,6 +34,7 @@ pub struct DwgServer {
     gate: Arc<Mutex<()>>,
     tool_router: ToolRouter<Self>,
     instructions: &'static str,
+    atomic: Option<(Arc<crate::process::Processor>, String)>,
 }
 
 fn now() -> Now {
@@ -59,32 +60,37 @@ impl DwgServer {
             gate: Arc::new(Mutex::new(())),
             tool_router: Self::tool_router(),
             instructions: INSTRUCTIONS,
+            atomic: None,
         }
     }
 
-    pub(crate) fn for_http(service: Service) -> Self {
+    pub(crate) fn for_http(service: Service, processor: Arc<crate::process::Processor>, account: String) -> Self {
         let mut server = Self::new(service);
-        server.instructions = "Parse DWG, DXF and SVG drawings from public HTTPS URLs. Start with parse_url, then use get_result to read the drawing or get_job to check its status. PNG previews and tiles can be returned inline. Paths in results refer to server storage.";
+        server.atomic = Some((processor, account));
+        server.instructions = "Parse public HTTPS DWG, DXF and SVG drawings atomically with parse_url. The summary and first-page PNG are returned inline; original files, downloads, results and indexes are deleted before the response. Operation IDs are expired immediately and cannot be used for follow-up reads. get_job and get_result only read older legacy jobs.";
         server.tool_router.map.retain(|name, route| {
             let (description, parameter, parameter_description) = match name.as_ref() {
                 "parse_url" => (
-                    "Download a DWG, DXF or SVG drawing from a public HTTPS URL and return a job and drawing summary. Use get_result to read pages, native text or metadata. Drawings and downloads are cached for seven days. The file limit is 100 MB.",
+                    "Download a DWG, DXF or SVG drawing from a public HTTPS URL and return its summary and first-page PNG inline. Original, download, rendered files and indexes are deleted before this response. The random operation ID is already expired, so it cannot be used with get_job or get_result. No history is stored. The download limit is 100 MB; the response limit is 16 MiB.",
                     "url",
                     "A public HTTPS URL of a .dwg, .dxf or .svg drawing, at most 100 MB. The file name comes from Content-Disposition or the URL path. Private hosts and custom ports are not supported.",
                 ),
                 "get_result" => (
                     "Read the summary, labels, metadata index or PNG preview for a drawing job. PNG previews and tiles are returned inline up to 5 MB. Artifact paths refer to server storage. Use get_job for job status and expiry.",
                     "job_id",
-                    "The job.job_id returned by parse_url for this account's drawing.",
+                    "A legacy job ID belonging to this account. Atomic parse_url operation IDs are expired and cannot be read.",
                 ),
                 "get_job" => (
                     "Read status, timing and expiry for a drawing job ID. Use get_result to read the drawing.",
                     "job_id",
-                    "The job.job_id returned by parse_url for this account's drawing.",
+                    "A legacy job ID belonging to this account. Atomic parse_url operation IDs are expired and cannot be read.",
                 ),
                 _ => return false,
             };
             route.attr.description = Some(description.into());
+            if name.as_ref() == "parse_url" {
+                route.attr.output_schema = Some(schema_for_output::<crate::process_contract::ProcessResponse>());
+            }
             let properties = Arc::make_mut(&mut route.attr.input_schema)
                 .get_mut("properties")
                 .expect("generated tool input schema contains properties");
@@ -149,6 +155,27 @@ impl DwgServer {
         &self,
         Parameters(input): Parameters<ParseUrlInput>,
     ) -> Result<CallToolResult, ErrorData> {
+        if let Some((processor, account)) = &self.atomic {
+            return Ok(match processor.public_url(account.clone(), input).await {
+                Ok(bytes) => match serde_json::from_slice::<serde_json::Value>(&bytes) {
+                    Ok(value) => {
+                        let artifacts = value.get("artifacts").and_then(|v| v.as_array()).cloned().unwrap_or_default();
+                        let mut reply = CallToolResult::structured(value);
+                        for image in artifacts {
+                            if let (Some(data), Some(mime)) = (image.get("data_base64").and_then(|v| v.as_str()), image.get("mime_type").and_then(|v| v.as_str())) {
+                                if mime == "image/png" { reply.content.push(ContentBlock::image(data, mime)); }
+                            }
+                        }
+                        if serde_json::to_vec(&reply).map_or(true, |v| v.len() > crate::process_contract::MAX_RESPONSE_BYTES - 1024) {
+                            return Ok(CallToolResult::error(vec![ContentBlock::text("too_large: inline response exceeds 16 MiB")]));
+                        }
+                        reply
+                    },
+                    Err(_) => tool_error(&ToolError::Internal("invalid atomic output".into())),
+                },
+                Err(code) => CallToolResult::error(vec![ContentBlock::text(format!("{code}: atomic processing failed"))]),
+            });
+        }
         self.call(move |s, now| s.parse_url(input, now)).await
     }
 

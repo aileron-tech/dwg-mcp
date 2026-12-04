@@ -92,7 +92,8 @@ fn http_authenticates_and_exposes_only_remote_tools() {
     let mut response = request(Some(TOKEN), &tool_call).unwrap();
     let result = response.body_mut().read_to_string().unwrap();
     assert!(result.contains("download_failed"), "{result}");
-    assert!(result.contains("host not found"), "{result}");
+    assert!(result.contains("download_failed: atomic processing failed"), "{result}");
+    assert!(!result.contains("https://127.0.0.1"), "safe worker error must omit the source URL: {result}");
 }
 
 const ACCOUNT_A: &str = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa";

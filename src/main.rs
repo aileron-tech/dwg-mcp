@@ -63,6 +63,11 @@ fn cache_dir() -> PathBuf {
 }
 
 fn main() {
+    if std::env::args().nth(1).as_deref() == Some("--process-worker") {
+        let outcome = font_path().and_then(|font| dwg_mcp::process_worker::run(&font));
+        if outcome.is_err() { eprintln!("dwg-mcp: atomic worker_failed"); std::process::exit(1); }
+        return;
+    }
     let http = match std::env::args().nth(1).as_deref() {
         None => false,
         Some("--http") => true,

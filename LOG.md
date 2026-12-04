@@ -409,3 +409,47 @@ Wingbox impact preceded all edits: metadata and documentation are outside the
 source graph, and the package test has no graph-recorded dependents. The real
 metadata test and archive builder cover the changed naming and preserved
 package boundary. No tool, parameter, authentication or runtime change occurred.
+
+## 2026-12-04 - Delete hosted drawing artifacts after each result
+
+The gateway-only /process endpoint accepts up to 10 MiB of native DWG, DXF or
+SVG bytes and selects any existing result mode. Every invocation has a fresh
+OS-random UUID v4 and a trusted account namespace. It returns self-contained
+PNG/SVG artifacts, SHA-256 and metadata, with no server paths or public file
+URLs. The isolated renderer is killed/reaped on cancellation, timeout or output
+overflow; the supervisor deletes original, cache, index and staging files before
+sending success. A gated crash janitor visits only the dedicated operation
+namespace. Linux workers have 512 MiB address-space and 75-second CPU limits;
+response bytes are capped at 16 MiB. The Docker compiler now uses one cargo job.
+
+Hosted parse_url uses the same atomic lifecycle and returns a first-page PNG
+and summary. Its operation ID is expired on return. get_job/get_result remain
+legacy read-only endpoints; no new history is created. This intentional hosted
+response change is documented in docs/atomic-processing.md and its output
+schema. Local stdio tools, Service API and seven-day local cache are unchanged.
+
+Native validation: HTTP 4/4, atomic native-format/result-mode tests 6/6, process
+lifecycle/security tests 4/4, and existing stdio URL/cache/reset tests 28/28 passed.
+A real public HTTPS synthetic SVG also returned an inline PNG with the expected
+SHA and zero retained files; both owner and foreign-account reads of its UUID
+were denied. cargo clippy --release --all-targets -- -D warnings passed. These
+checks ran on macOS; Linux image/resource-limit and deployment checks are a
+separate delivery gate, not claimed by this commit.
+
+Initial three route tests failed on 404 before implementation. A later tile
+fixture incorrectly requested a 1500-pixel tile from a 512-pixel drawing; that
+failure is retained, the invalid request is now an explicit negative assertion,
+and the positive uses size 2000. Existing HTTP failures exposed a lost error-code
+prefix: code: message formatting is retained with a safe static message, and
+only the obsolete host-not-found detail assertion changed to check sanitization.
+Interrupted compatibility compilation was not counted as a passing test.
+
+Wingbox quick/analyze/impact preceded existing runtime edits. HTTP/server changes
+reach lib/main; real binary HTTP tests cover those entrypoints. New process
+modules are reached through HTTP upload, hosted parse_url and explicit process
+boundary tests. Native Service/parser/Store behavior is exercised through those
+paths and the unchanged stdio URL/cache suite. The first per-file impact query
+for new process_store/process_runner files followed their creation (a procedural
+miss; they were absent from the baseline graph). Final impact/usages were checked
+again. Cargo/Dockerfile/docs are outside the parsed source graph. The requirement
+register was regenerated; no published plugin package or release tag changed.

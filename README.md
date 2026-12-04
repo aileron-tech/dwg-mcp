@@ -24,17 +24,26 @@ give the HTTP instance its own `DWG_MCP_CACHE_DIR`.
 
 The remote tools are `parse_url`, `get_result`, and `get_job`. Download
 URLs and redirects must use HTTPS on port 443 and resolve to public
-addresses. PNG previews and tiles can be returned inline. Paths in tool
-results refer to the server's cache. This endpoint uses a shared cache for
-one trusted operator and currently requires bearer auth.
+addresses. Hosted `parse_url` returns a summary and first-page PNG inline,
+then deletes its downloaded original and derived files before sending the
+response. Its random operation ID is immediately expired. `get_job` and
+`get_result` read only older account-owned legacy jobs. No new history is
+stored. See the [atomic processing contract](docs/atomic-processing.md)
+for response fields, limits and failure cleanup.
 
 ### Private gateway mode
 
-An authenticated billing gateway can enable `DWG_MCP_HTTP_TENANTS=1` and
+An authenticated gateway can enable `DWG_MCP_HTTP_TENANTS=1` and
 supply a gateway-derived `X-Dwg-Account` header with a 32-character
 lowercase hexadecimal account ID on every request. Each account has its own
 cache under `DWG_MCP_CACHE_DIR`. Keep the renderer on a private network and
 use a separate internal bearer token. Customer keys belong to the gateway.
+
+For native browser uploads, the gateway sends up to 10 MiB of raw DWG, DXF
+or SVG bytes to `POST /process?filename=plan.dwg&mode=page_image&page=0`.
+The same internal token and trusted account header are required. The result
+contains inline artifacts and `retention: "deleted"`; no public file URL or
+later job lookup is created. Local stdio caching remains unchanged.
 
 ## Use via Apify
 
