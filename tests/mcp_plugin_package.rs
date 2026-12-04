@@ -14,7 +14,15 @@ fn hosted_manifests_declare_authentication() {
     let codex = document("plugins/dwg-openai/.codex-plugin/plugin.json");
     assert_eq!(claude["name"], "dwg-apify");
     assert_eq!(codex["name"], "aileron-cad");
-    assert_eq!(claude["displayName"], "Aileron CAD");
+    assert_eq!(claude["displayName"], "DWG, DXF & SVG Parser");
+    assert!(claude["description"].as_str().unwrap().starts_with("Read DWG, DXF and SVG"));
+    assert!(!claude["description"].as_str().unwrap().contains("Aileron CAD"));
+    let readme = fs::read_to_string(
+        Path::new(env!("CARGO_MANIFEST_DIR")).join("plugins/dwg-apify/README.md"),
+    )
+    .unwrap();
+    assert!(readme.starts_with("# DWG, DXF & SVG Parser\n"));
+    assert!(!readme.contains("Aileron CAD"));
     assert_eq!(codex["interface"]["displayName"], "DWG, DXF & SVG Parser");
     let capabilities = codex["interface"]["capabilities"]
         .as_array()
@@ -22,7 +30,7 @@ fn hosted_manifests_declare_authentication() {
     assert!(!capabilities.is_empty());
     assert!(capabilities.iter().all(Value::is_string));
     assert_eq!(codex["version"], "0.1.5");
-    assert_eq!(claude["version"], "0.1.3");
+    assert_eq!(claude["version"], "0.1.4");
     assert_eq!(claude["userConfig"]["api_key"]["required"], true);
     assert_eq!(claude["userConfig"]["api_key"]["sensitive"], true);
     assert_eq!(codex["requires_local_executor"], false);

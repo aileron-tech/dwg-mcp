@@ -1,7 +1,7 @@
-# Aileron CAD
+# DWG, DXF & SVG Parser
 
 Read DWG, DXF and SVG drawings from public HTTPS URLs with
-[Aileron's hosted CAD MCP](https://cad.aileron-tech.com/mcp). Parse one drawing
+[the hosted drawing MCP](https://cad.aileron-tech.com/mcp). Parse one drawing
 per call, up to 100 MB, then inspect its native text, metadata and PNG previews.
 
 ## Connect
@@ -12,7 +12,7 @@ key**. Account, subscription and key management belong to
 in the `X-Api-Key` header. Keep it private; do not paste it into a conversation.
 
 The plugin identifier and folder remain `dwg-apify` to update the existing
-Claude submission. This version connects directly to Aileron CAD, without an
+Claude submission. This version connects directly to the hosted drawing service, without an
 Apify account or Actor run. An existing installation needs an Aileron key.
 
 ## Read a drawing

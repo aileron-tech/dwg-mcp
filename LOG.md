@@ -393,3 +393,19 @@ The current graph does not resolve a direct caller for DwgServer.for_http and
 attributes the adjacent impl diff to structured. Those are graph limitations,
 not untested-code claims; the real HTTP regression exercises the factory and
 its serialized tool metadata.
+
+## 2026-12-04 - Correct the Claude drawing plugin display name
+
+Claude package 0.1.4 now displays DWG, DXF & SVG Parser and describes its hosted
+public-HTTPS drawing workflow. Its README uses the same name. The existing
+plugins/dwg-apify submission path, plugin identity, MCP configuration and
+masked API-key setup are preserved. No server or runtime artifact changed.
+
+The naming regression first failed against Aileron CAD, then both focused
+mcp_plugin_package tests passed. Targeted clippy passed, and the requirement
+register remained identical. Rebuilding the Codex 0.1.5 ZIP reproduced its
+existing SHA-256 b64559e1f1590edb2193a4c9dd7971002071e0a8a0bbd929b7792df61a384a35.
+Wingbox impact preceded all edits: metadata and documentation are outside the
+source graph, and the package test has no graph-recorded dependents. The real
+metadata test and archive builder cover the changed naming and preserved
+package boundary. No tool, parameter, authentication or runtime change occurred.
